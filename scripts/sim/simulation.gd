@@ -22,7 +22,6 @@ const World = preload("res://scripts/sim/world.gd")
 const STEP_LIMIT := 40
 const SUPPLY_MARGIN := 1.15      # travelers pack 15 percent more than the map says they need
 const SUPPLY_EXTRA := 30.0       # plus a small fixed reserve
-const EXPLORE_RESERVE := 200.0   # supplies for exploring past the edge of the map
 const DEFAULT_STORES := 450.0    # the Council's stores for one expedition, stated in each edition's brief
 
 
@@ -52,10 +51,10 @@ static func resolve(world: World, pmap: Dictionary, exp: Dictionary) -> Dictiona
 	else:
 		var cost := planned_cost(world, pmap, plan)
 		budget = cost * SUPPLY_MARGIN + SUPPLY_EXTRA
-		if to_frontier:
-			budget += EXPLORE_RESERVE
 		var stores: float = exp.get("stores", DEFAULT_STORES)
-		if budget > stores:
+		if to_frontier or plan.size() <= 1:
+			budget = stores   # no route to the goal: explorers take everything the Council can spare
+		elif budget > stores:
 			return {"status": "refused", "end": cur, "path": [cur], "used": 0.0, "planned": cost,
 					"facts": [{"t": "refused", "planned": cost, "stores": stores}]}
 	var mode := "plan" if plan.size() > 1 else "explore"

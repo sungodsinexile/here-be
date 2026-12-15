@@ -23,6 +23,7 @@ var names_heard: Dictionary = {}  # chamber id -> Array of names as written in l
 var seen: Dictionary = {}       # chambers already described once
 var finished := false
 var last_map: Dictionary = {}
+var exits_heard: Dictionary = {"breach": 1}   # chamber id -> ways out, as reported in letters
 
 
 func setup() -> bool:
@@ -59,9 +60,18 @@ func current_expedition() -> Dictionary:
 	return {}
 
 
+## The player never types how many ways out a chamber has; the letters say, and travelers know.
+func with_exits(pmap: Dictionary) -> Dictionary:
+	var m := pmap.duplicate(true)
+	for id in m["chambers"]:
+		m["chambers"][id]["exits"] = exits_heard.get(id, 0)
+	return m
+
+
 func publish(pmap: Dictionary) -> void:
 	if finished:
 		return
+	pmap = with_exits(pmap)
 	last_map = pmap
 	_run(index, pmap)
 	index += 1
@@ -84,6 +94,7 @@ func _run(i: int, pmap: Dictionary) -> void:
 			reported.append(r)
 			if r["t"] == "arrived":
 				_hear(r["c"], who)
+				exits_heard[r["c"]] = r["exits"]
 		# Story postscripts on planned expeditions only make sense if the travelers got there.
 		var ps: String = exp.get("postscript", "")
 		if not exp.has("forced_path") and out["status"] != "reached_goal":
@@ -126,6 +137,7 @@ func preview(pmap: Dictionary) -> Dictionary:
 	var exp := current_expedition()
 	if exp.is_empty():
 		return {}
+	pmap = with_exits(pmap)
 	var route := Sim.plan_route(world, pmap, "breach", exp.get("goal", {"type": "explore"}))
 	var stores: float = exp.get("stores", Sim.DEFAULT_STORES)
 	if route.is_empty():

@@ -11,30 +11,39 @@ func _initialize() -> void:
 	root.add_child(main)
 
 
+func _shot(name: String) -> void:
+	root.get_texture().get_image().save_png("/tmp/" + name + ".png")
+
+
+func _click_overlay() -> void:
+	# press the button on the topmost overlay
+	for c in main.get_children():
+		if c is ColorRect and c.color.a < 0.9:
+			var btns: Array = c.find_children("*", "Button", true, false)
+			if not btns.is_empty():
+				btns[0].pressed.emit()
+				return
+
+
 func _process(_delta: float) -> bool:
 	frames += 1
-	if frames == 3:
-		var b = main.board
-		var spots := {"long_gallery": [Vector2i(2, 0), 0], "fan_hall": [Vector2i(4, 0), 0], "watch_post": [Vector2i(4, 2), 0],
-				"stair_foot": [Vector2i(2, 1), -1], "pipe_gallery": [Vector2i(2, 3), -1]}
-		for id in spots:
-			b.rename(b.add_chamber(spots[id][0], spots[id][1]), id)
-		for e in [["breach", "long_gallery", 80], ["long_gallery", "fan_hall", 60], ["fan_hall", "watch_post", 50],
-				["long_gallery", "stair_foot", 40], ["stair_foot", "pipe_gallery", 90]]:
-			b.set_passage_prop(b.connect_chambers(e[0], e[1]), "length", float(e[2]))
-		b.set_chamber_prop("pipe_gallery", "water", true)
-		b._select("chamber", "fan_hall")
-		main.letter_list.select(0)
-		main._show_letter(0)
-	if frames == 8:
-		root.get_texture().get_image().save_png("/tmp/desk_level0.png")
-		main.board.set_level(-1)
-	if frames == 12:
-		root.get_texture().get_image().save_png("/tmp/desk_level1.png")
-		for n in 5:
-			main._on_publish()
-		main.board.set_level(-1)
-	if frames == 16:
-		root.get_texture().get_image().save_png("/tmp/desk_end.png")
-		return true
+	match frames:
+		4: _shot("s1_intro")
+		5: _click_overlay()
+		6: _click_overlay()
+		7: _click_overlay()
+		10: _shot("s2_tutorial")
+		11:
+			main._show_letter(0)
+			var b = main.board
+			var k: String = b.add_chamber(Vector2i(2, 0), 0)
+			b.rename(k, "long_gallery")
+			b.connect_chambers("breach", "long_gallery")
+		14: _shot("s3_tutorial_step5")
+		15: main._on_publish()
+		19: _shot("s4_results")
+		20: _click_overlay()
+		23:
+			_shot("s5_after")
+			return true
 	return false

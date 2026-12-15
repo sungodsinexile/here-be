@@ -57,7 +57,8 @@
           "stores": 380
         }
       ],
-      "brief": "The Council asks for water past the breach, so that expeditions can go further. Our stores can supply 380 meters of travel. Publish when your map is ready."
+      "brief": "The Council asks for water past the breach, so that expeditions can go further. Our stores can supply 380 meters of travel. Publish when your map is ready.",
+      "goal_text": "find water"
     },
     {
       "id": "e2",
@@ -88,7 +89,8 @@
           "postscript": "I followed the volunteers and then I got lost. I'm ok. Please don't tell my mum yet."
         }
       ],
-      "brief": "Since the breach, a low sound has come up through the floors of the eastern districts. Find its source. Stores for 600 meters of travel."
+      "brief": "Since the breach, a low sound has come up through the floors of the eastern districts. Find its source. Stores for 600 meters of travel.",
+      "goal_text": "find the source of the sound"
     },
     {
       "id": "e3",
@@ -133,7 +135,8 @@
           "postscript": "Your child is safe. The soldier carried him through the keeping place. I watched from the mouths."
         }
       ],
-      "brief": "The boy Pim followed the last expedition and has not come home. Bring him back. Stores for 340 meters of travel. Do not waste them."
+      "brief": "The boy Pim followed the last expedition and has not come home. Bring him back. Stores for 340 meters of travel. Do not waste them.",
+      "goal_text": "bring Pim home"
     },
     {
       "id": "e4",
@@ -151,7 +154,8 @@
           "postscript_failed": "We never found the door-keeper. But when I got home there was a letter in our tube that none of us wrote. It's in with this one."
         }
       ],
-      "brief": "Someone beyond the breach is answering our letters. The Council wants to meet them. Stores for 470 meters of travel."
+      "brief": "Someone beyond the breach is answering our letters. The Council wants to meet them. Stores for 470 meters of travel.",
+      "goal_text": "meet whoever is answering our letters"
     }
   ],
   "reference_card": {
