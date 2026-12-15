@@ -11,6 +11,8 @@ extends Control
 
 signal map_changed
 signal selection_changed(kind: String, key)   # kind is "chamber", "passage" or ""
+signal passage_created(index: int)
+signal animation_finished
 
 const CELL := 80.0
 const R := 20.0
@@ -27,13 +29,25 @@ const GOOD := Color(0.20, 0.50, 0.25)
 
 var level := 0
 var chambers: Dictionary = {}   # key -> {"level": int, "pos": Vector2i, "water": bool, "hazard": String, "exits": int}
-var passages: Array = []        # {"a", "b", "kind", "length", "hazard"}
+var passages: Array = []        # {"a", "b", "kind", "length", "hazard", "source"}; source is whose measurement, "" for the player's own
 var sel_kind := ""
 var sel_key = null              # chamber key (String) or passage index (int)
 var offset := Vector2(120, 120)
 var names: Dictionary = {}      # key -> label to draw
 var reveal_world = null         # set to the true World to draw the ending comparison
 var highlight_route: Array = []
+var source_names: Dictionary = {}   # who -> short name shown on passage labels
+
+# expedition playback
+const STEP_TIME := 0.75
+var anim_steps: Array = []      # [{"pos": Vector2, "level": int, "caption": String, "mark": String}]
+var anim_i := -1
+var anim_t := 0.0
+var anim_speed := 1.0
+var anim_title := ""
+var anim_caption := ""
+var anim_trail: Array = []      # [{"pos", "level"}]
+var anim_marks: Array = []      # [{"pos", "level", "mark"}]
 
 var _dragging := false
 var _panning := false
@@ -41,6 +55,7 @@ var _next_unknown := 1
 
 
 func _ready() -> void:
+	set_process(false)
 	focus_mode = Control.FOCUS_ALL
 	clip_contents = true
 	reset()
@@ -114,7 +129,8 @@ func connect_chambers(a: String, b: String) -> int:
 		if (p["a"] == a and p["b"] == b) or (p["a"] == b and p["b"] == a):
 			return i
 	var kind := "corridor" if chambers[a]["level"] == chambers[b]["level"] else "stair"
-	passages.append({"a": a, "b": b, "kind": kind, "length": 50.0, "hazard": ""})
+	passages.append({"a": a, "b": b, "kind": kind, "length": 50.0, "hazard": "", "source": ""})
+	passage_created.emit(passages.size() - 1)
 	_changed()
 	return passages.size() - 1
 
@@ -215,6 +231,11 @@ func _passage_at(p: Vector2) -> int:
 func _gui_input(event: InputEvent) -> void:
 	if reveal_world != null:
 		return
+	if is_animating():
+		if event is InputEventMouseButton and event.pressed:
+			anim_speed = 4.0   # click to hurry the travelers along
+			accept_event()
+		return
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_RIGHT:
@@ -289,7 +310,14 @@ func _draw() -> void:
 	if reveal_world != null:
 		_draw_reveal(font)
 		return
+	if is_animating():
+		_draw_map(font)
+		_draw_animation(font)
+		return
+	_draw_map(font)
 
+
+func _draw_map(font: Font) -> void:
 	# passages
 	for i in passages.size():
 		var p: Dictionary = passages[i]
@@ -319,6 +347,8 @@ func _draw() -> void:
 			var label := "%d m" % int(p["length"])
 			if p["kind"] != "corridor":
 				label += " " + ("stair" if p["kind"] == "stair" else "shaft")
+			if source_names.has(p.get("source", "")):
+				label += "  (" + source_names[p["source"]] + ")"
 			draw_string(font, mid + Vector2(6, -6), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, col)
 
 	# chambers: ghosts first, then this level on top
@@ -346,6 +376,100 @@ func _draw() -> void:
 				draw_string(font, pos + Vector2(-60, -R - 6), "above: " + name_str, HORIZONTAL_ALIGNMENT_CENTER, 120, 11, col)
 			else:
 				draw_string(font, pos + Vector2(-60, R + 14), "below: " + name_str, HORIZONTAL_ALIGNMENT_CENTER, 120, 11, col)
+
+
+# ---------- expedition playback ----------
+
+func is_animating() -> bool:
+	return anim_i >= 0
+
+
+func play(title: String, steps: Array) -> void:
+	anim_steps = steps
+	anim_title = title
+	anim_i = 0
+	anim_t = 0.0
+	anim_speed = 1.0
+	anim_trail = [steps[0]]
+	anim_marks = []
+	anim_caption = steps[0]["caption"]
+	set_level(steps[0]["level"])
+	set_process(true)
+
+
+func _process(delta: float) -> void:
+	if anim_i < 0:
+		return
+	anim_t += delta * anim_speed / STEP_TIME
+	if anim_t < 1.0:
+		queue_redraw()
+		return
+	anim_t = 0.0
+	anim_i += 1
+	if anim_i >= anim_steps.size() + 1:   # one beat of rest on the last step
+		anim_i = -1
+		anim_steps = []
+		set_process(false)
+		queue_redraw()
+		animation_finished.emit()
+		return
+	if anim_i < anim_steps.size():
+		var st: Dictionary = anim_steps[anim_i]
+		anim_trail.append(st)
+		if st["caption"] != "":
+			anim_caption = st["caption"]
+		if st["mark"] != "":
+			anim_marks.append(st)
+		if st["level"] != level:
+			set_level(st["level"])
+	queue_redraw()
+
+
+func _lantern_pos() -> Vector2:
+	if anim_i < 0 or anim_steps.is_empty():
+		return Vector2.ZERO
+	var a: Dictionary = anim_steps[min(anim_i, anim_steps.size() - 1)]
+	if anim_i + 1 >= anim_steps.size():
+		return a["pos"]
+	var b: Dictionary = anim_steps[anim_i + 1]
+	if b["level"] != a["level"]:
+		return a["pos"]
+	return a["pos"].lerp(b["pos"], ease(anim_t, -1.6))
+
+
+func _draw_animation(font: Font) -> void:
+	for i in range(1, anim_trail.size()):
+		var x: Dictionary = anim_trail[i - 1]
+		var y: Dictionary = anim_trail[i]
+		if x["level"] == level and y["level"] == level:
+			draw_dashed_line(x["pos"], y["pos"], Color(0.85, 0.55, 0.10, 0.8), 3.0, 6.0)
+	for m in anim_marks:
+		if m["level"] != level:
+			continue
+		match m["mark"]:
+			"unknown":
+				draw_arc(m["pos"], R, 0, TAU, 24, Color(INK, 0.5), 1.5)
+				draw_string(font, m["pos"] + Vector2(-5, 6), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(INK, 0.6))
+			"danger":
+				draw_circle(m["pos"], R + 10, Color(HAZARD, 0.25))
+			"goal":
+				draw_circle(m["pos"], R + 10, Color(GOOD, 0.3))
+			"blocked":
+				draw_line(m["pos"] + Vector2(-12, -12), m["pos"] + Vector2(12, 12), HAZARD, 3.0)
+				draw_line(m["pos"] + Vector2(-12, 12), m["pos"] + Vector2(12, -12), HAZARD, 3.0)
+	if anim_i >= 0:
+		var lp := _lantern_pos()
+		var cur: Dictionary = anim_steps[min(anim_i, anim_steps.size() - 1)]
+		if cur["level"] == level:
+			draw_circle(lp, 16, Color(1.0, 0.8, 0.3, 0.25))
+			draw_circle(lp, 8, Color(1.0, 0.75, 0.2))
+			draw_arc(lp, 8, 0, TAU, 16, INK, 1.5)
+		# caption box
+		var box := Rect2(Vector2(16, size.y - 76), Vector2(560, 60))
+		draw_rect(box, Color(0.16, 0.13, 0.10, 0.88))
+		draw_string(font, box.position + Vector2(14, 24), anim_title, HORIZONTAL_ALIGNMENT_LEFT, 540, 15, PAPER)
+		draw_string(font, box.position + Vector2(14, 46), anim_caption, HORIZONTAL_ALIGNMENT_LEFT, 540, 15, Color(1.0, 0.8, 0.4))
+		draw_string(font, Vector2(size.x - 190, size.y - 12), "click to hurry them along", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(INK, 0.5))
 
 
 func _on_route(a: String, b: String) -> bool:

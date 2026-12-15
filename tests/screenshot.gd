@@ -1,5 +1,5 @@
 extends SceneTree
-## Renders the desk to PNGs (needs a display; use xvfb-run). Not part of the game.
+## Renders key moments of the desk to /tmp (needs a display; on Linux use xvfb-run).
 ##   xvfb-run godot --path . --rendering-driver opengl3 -s tests/screenshot.gd
 
 var main
@@ -15,10 +15,9 @@ func _shot(name: String) -> void:
 	root.get_texture().get_image().save_png("/tmp/" + name + ".png")
 
 
-func _click_overlay() -> void:
-	# press the button on the topmost overlay
+func _press_overlay() -> void:
 	for c in main.get_children():
-		if c is ColorRect and c.color.a < 0.9:
+		if c is ColorRect and c.color.a < 0.9 and not c.is_queued_for_deletion():
 			var btns: Array = c.find_children("*", "Button", true, false)
 			if not btns.is_empty():
 				btns[0].pressed.emit()
@@ -28,22 +27,31 @@ func _click_overlay() -> void:
 func _process(_delta: float) -> bool:
 	frames += 1
 	match frames:
-		4: _shot("s1_intro")
-		5: _click_overlay()
-		6: _click_overlay()
-		7: _click_overlay()
-		10: _shot("s2_tutorial")
-		11:
-			main._show_letter(0)
+		4, 5, 6: _press_overlay()
+		8:
 			var b = main.board
-			var k: String = b.add_chamber(Vector2i(2, 0), 0)
-			b.rename(k, "long_gallery")
-			b.connect_chambers("breach", "long_gallery")
-		14: _shot("s3_tutorial_step5")
-		15: main._on_publish()
-		19: _shot("s4_results")
-		20: _click_overlay()
-		23:
-			_shot("s5_after")
-			return true
+			main._show_letter(0)
+			var spots := {"long_gallery": [Vector2i(2, 0), 0], "fan_hall": [Vector2i(4, 0), 0], "watch_post": [Vector2i(4, 2), 0],
+					"stair_foot": [Vector2i(2, 1), -1], "pipe_gallery": [Vector2i(2, 3), -1]}
+			for id in spots:
+				b.rename(b.add_chamber(spots[id][0], spots[id][1]), id)
+			for e in [["breach", "long_gallery"], ["long_gallery", "fan_hall"], ["fan_hall", "watch_post"],
+					["long_gallery", "stair_foot"], ["stair_foot", "pipe_gallery"]]:
+				b.connect_chambers(e[0], e[1])
+			main.reck_btn.button_pressed = true
+			b._select("passage", 0)
+		12: _shot("r1_reckonings")
+		13:
+			main.reck_btn.button_pressed = false
+			main._on_publish()
+		60: _shot("r2_playback")
+		61: main.board.anim_speed = 30.0
+	if frames > 70 and not main.board.is_animating() and frames < 400:
+		if not FileAccess.file_exists("/tmp/r3_results.png") or frames == 71:
+			_shot("r3_results")
+			_press_overlay()
+			frames = 400
+	if frames == 405:
+		_shot("r4_after")
+		return true
 	return false

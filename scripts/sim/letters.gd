@@ -6,6 +6,8 @@ const World = preload("res://scripts/sim/world.gd")
 
 var world: World
 var books: Dictionary = {}
+var global_used: Dictionary = {}   # who -> {template: true}, so phrasing rotates across the whole game
+var _global: Dictionary = {}
 
 
 func _init(w: World) -> void:
@@ -23,6 +25,9 @@ func compose(facts: Array, who: String, seed_text: String, pmap: Dictionary = {}
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(seed_text)
 	var used := {}
+	if not global_used.has(who):
+		global_used[who] = {}
+	_global = global_used[who]
 	var lines: Array = [_pick(book["opening"], rng, used)]
 	var map_chs: Dictionary = pmap.get("chambers", {})
 	var held_from := ""
@@ -157,23 +162,30 @@ static func _number_word(n: int) -> String:
 	return words[n] if n >= 0 and n < words.size() else str(n)
 
 
-static func _pick(options: Array, rng: RandomNumberGenerator, used: Dictionary = {}) -> String:
+func _pick(options: Array, rng: RandomNumberGenerator, used: Dictionary = {}) -> String:
 	return _pick_or(options, options[0] if not options.is_empty() else "", rng, used)
 
 
 ## Picks a template not yet used in this letter; once all are used, returns the fallback
 ## (or, with no fallback, repeats one).
-static func _pick_or(options: Array, fallback: String, rng: RandomNumberGenerator, used: Dictionary) -> String:
+func _pick_or(options: Array, fallback: String, rng: RandomNumberGenerator, used: Dictionary) -> String:
 	var fresh: Array = []
 	for o in options:
-		if not used.has(o):
+		if not used.has(o) and not _global.has(o):
 			fresh.append(o)
+	if fresh.is_empty():
+		# everything has been said somewhere in the game; forget the oldest and allow repeats across letters
+		for o in options:
+			_global.erase(o)
+			if not used.has(o):
+				fresh.append(o)
 	if fresh.is_empty():
 		if fallback != "":
 			return fallback
 		fresh = options
 	var choice: String = fresh[rng.randi_range(0, fresh.size() - 1)]
 	used[choice] = true
+	_global[choice] = true
 	return choice
 
 

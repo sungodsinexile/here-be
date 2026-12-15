@@ -5,7 +5,10 @@
     "opening": [
       "Cartographer, my report follows. All paces counted twice.",
       "Cartographer, I have kept careful count, as you taught us.",
-      "Cartographer, I write by lamplight with the figures still fresh."
+      "Cartographer, I write by lamplight with the figures still fresh.",
+      "Cartographer, the figures first and the wonders after, as you'd want.",
+      "Cartographer, forgive the ink. My hands were cold.",
+      "Cartographer, a short report, but every number in it is sound."
     ],
     "kind_words": {
       "corridor": "a passage",
@@ -15,7 +18,8 @@
     "walked": [
       "From {from} to {to} is {dist} by {kind}.",
       "{kind_cap} runs from {from} to {to}. I counted {dist}.",
-      "{to} lies {dist} from {from}, by {kind}."
+      "{to} lies {dist} from {from}, by {kind}.",
+      "By {kind} from {from} to {to}: {dist}."
     ],
     "arrived_new": [
       "{to} has {exits} ways out.",
@@ -46,10 +50,14 @@
     "closing": [
       "Respectfully,",
       "Your apprentice,",
-      "With my figures checked twice,"
+      "With my figures checked twice,",
+      "Your apprentice, still counting,",
+      "In haste and in good order,"
     ],
     "known_route": [
-      "Your map held true from {from} to {to}. I checked each leg as we went."
+      "Your map held true from {from} to {to}. I checked each leg as we went.",
+      "We followed your map as far as {to}. Every leg matched my count.",
+      "Your map was good to {to}. I have nothing to correct there."
     ],
     "map_wrong": [
       "Your map has {from} to {to} too {wrong}. I counted {dist}.",
@@ -63,7 +71,10 @@
     "opening": [
       "Dear Cartographer, my knees send their regards and my complaints.",
       "Dear Cartographer, I've trimmed my wick to write you, so I'll be brief. I won't be brief.",
-      "Dear Cartographer, forty years lighting lamps and I never knew how dark a place could be."
+      "Dear Cartographer, forty years lighting lamps and I never knew how dark a place could be.",
+      "Dear Cartographer, I'm writing this with my boots off, which you should consider a privilege.",
+      "Dear Cartographer, another letter from an old woman who should be home lighting lamps.",
+      "Dear Cartographer, I've news, and most of it good."
     ],
     "kind_words": {
       "corridor": "a level way",
@@ -78,7 +89,8 @@
     "arrived_new": [
       "{to} has {exits} ways out, if you count the ones I didn't like the look of.",
       "At {to} there are {exits} ways on. I lit a lamp in each doorway for whoever comes next.",
-      "{to}, {exits} ways out."
+      "{to}, {exits} ways out.",
+      "I stood a while in {to}. {exits} ways out, and none of them friendly-looking."
     ],
     "water": [
       "Water here, cold as charity and twice as welcome."
@@ -104,11 +116,14 @@
     "closing": [
       "Your lamplighter,",
       "Yours, with a sore back,",
-      "Light enough to see by,"
+      "Light enough to see by,",
+      "Your lamplighter, wick trimmed,",
+      "Keep a lamp lit for me,"
     ],
     "known_route": [
       "Your map took us as far as {to} without a lie in it.",
-      "From {from} to {to} we went by your map, and it was right, bless you."
+      "From {from} to {to} we went by your map, and it was right, bless you.",
+      "Your map walked us to {to} like a lamplit street. Not a step wrong."
     ],
     "map_wrong": [
       "Your map has {from} to {to} too {wrong}, Cartographer. I burned {dist} on it."
@@ -121,7 +136,9 @@
     "opening": [
       "DEAR MAP PERSON.",
       "Hello its Pim again.",
-      "Dear Cartographer (I asked how to spell it)"
+      "Dear Cartographer (I asked how to spell it)",
+      "Hi its me Pim.",
+      "DEAR CARTOGRAPHER I have NEWS"
     ],
     "kind_words": {
       "corridor": "a tunnel",
@@ -167,11 +184,14 @@
     "closing": [
       "From",
       "Bye",
-      "Your friend"
+      "Your friend",
+      "Love from",
+      "See you soon (I hope)"
     ],
     "known_route": [
       "We went the map way to {to} and it was RIGHT.",
-      "The map was right all the way to {to}."
+      "The map was right all the way to {to}.",
+      "Your map was right up to {to}. Good job."
     ],
     "map_wrong": [
       "The map is wrong about {from} to {to}. It's {dist}."
@@ -184,7 +204,9 @@
     "opening": [
       "Cartographer. Keep this from the Watch.",
       "Cartographer. Short, because the light is bad.",
-      "Cartographer. No names, no questions."
+      "Cartographer. No names, no questions.",
+      "Cartographer. Read it once and burn it.",
+      "Cartographer. You'll want this."
     ],
     "kind_words": {
       "corridor": "corridor",
@@ -223,10 +245,14 @@
     "closing": [
       "That's all.",
       "Burn this.",
-      "Don't look for me."
+      "Don't look for me.",
+      "Nothing more.",
+      "Don't send the Watch."
     ],
     "known_route": [
-      "Your map's good to {to}."
+      "Your map's good to {to}.",
+      "Map's sound as far as {to}.",
+      "Your map holds to {to}."
     ],
     "map_wrong": [
       "{from} to {to} is wrong on your map. {dist}."
@@ -239,7 +265,8 @@
     "opening": [
       "To the one who draws, from the one who keeps the door.",
       "Drawer. Your letters fall into the mouths and come to me. I answer.",
-      "Drawer. Again the mouths bring me your people's words."
+      "Drawer. Again the mouths bring me your people's words.",
+      "Drawer. The mouths spoke your name again."
     ],
     "names": {
       "long_gallery": "the humming throat",
@@ -289,7 +316,8 @@
     "closing": [
       "I keep the door.",
       "The fan turns. I wait.",
-      "Draw truly."
+      "Draw truly.",
+      "The door is kept."
     ],
     "known_route": [
       "Your drawing is true as far as {to}."
