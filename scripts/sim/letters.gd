@@ -39,9 +39,8 @@ func compose(facts: Array, who: String, seed_text: String, pmap: Dictionary = {}
 		if t == "walked":
 			var pp = _map_passage(pmap, f["a"], f["b"])
 			if pp != null:
-				var drawn: float = pp.get("length", 0.0)
-				var ratio: float = drawn / maxf(f["length"], 1.0)
-				if ratio > 0.8 and ratio < 1.25:
+				var drawn := int(pp.get("length", 0.0))
+				if drawn == int(f["length"]):
 					if held_from == "":
 						held_from = f["a"]
 					held_to = f["b"]
@@ -49,8 +48,8 @@ func compose(facts: Array, who: String, seed_text: String, pmap: Dictionary = {}
 				_flush_held(lines, book, rng, used, who, held_from, held_to)
 				held_from = ""
 				lines.append(_fill(_pick_or(book["map_wrong"], "", rng, used), {
-					"from": _name(f["a"], who), "to": _name(f["b"], who), "dist": _distance(f, book),
-					"wrong": "short" if ratio < 1.0 else "long"}))
+					"from": _name(f["a"], who), "to": _name(f["b"], who),
+					"dist": days_words(int(f["days"]), who), "mapdays": days_words(drawn, who)}))
 				continue
 		if t == "arrived" and map_chs.has(f["c"]):
 			continue
@@ -62,7 +61,7 @@ func compose(facts: Array, who: String, seed_text: String, pmap: Dictionary = {}
 				var kind: String = book["kind_words"][f["kind"]]
 				lines.append(_fill(_pick_or(book["walked"], book.get("fallback_walked", ""), rng, used), {
 					"from": _name(f["a"], who), "to": _name(f["b"], who),
-					"dist": _distance(f, book), "kind": kind, "kind_cap": _cap(kind)}))
+					"dir": direction_words(f, who), "kind": kind, "kind_cap": _cap(kind)}))
 			"arrived":
 				var c: String = f["c"]
 				if c == "breach":
@@ -123,20 +122,40 @@ func _name(id: String, who: String) -> String:
 	return chamber_name(id, who)
 
 
-func _distance(f: Dictionary, book: Dictionary) -> String:
-	var v = f.get("value")
-	match f.get("unit", "meters"):
-		"paces":
-			return "%d paces" % v
-		"wicks":
-			return _wicks(float(v))
-		"meters":
-			return "%d meters" % int(v)
-		"fan_breaths":
-			return "one breath of the long fan" if int(v) == 1 else "%s breaths of the long fan" % _number_word(int(v))
-		"vague":
-			return book["vague"].get(f.get("vague", ""), "a while")
-	return str(v)
+func days_words(n: int, who: String) -> String:
+	if books[who].get("digits", false):
+		return "%d day%s" % [n, "" if n == 1 else "s"]
+	if n == 1:
+		return "a day"
+	return "%s days" % _number_word(n)
+
+
+## The way from one place to the next, in this person's words: "down a stair, then a day east and a day north".
+func direction_words(f: Dictionary, who: String) -> String:
+	var book: Dictionary = books[who]
+	var c: Dictionary = book.get("compass", {"east": "east", "west": "west", "north": "north", "south": "south"})
+	var parts: Array = []
+	var dx: int = f.get("dx", 0)
+	var dy: int = f.get("dy", 0)
+	var dl: int = f.get("dl", 0)
+	if dx != 0:
+		parts.append("%s %s" % [days_words(absi(dx), who), c["east"] if dx > 0 else c["west"]])
+	if dy != 0:
+		parts.append("%s %s" % [days_words(absi(dy), who), c["south"] if dy > 0 else c["north"]])
+	var flat := " and ".join(parts)
+	if dl == 0:
+		return flat
+	var updown := "down" if dl < 0 else "up"
+	var climb := ""
+	if who == "tamsin":
+		climb = book["stair"].replace("{updown}", updown).replace("{n}", days_words(absi(dl) * 2, who))
+	elif f.get("kind", "") == "shaft":
+		climb = "%s a shaft" % updown
+	else:
+		climb = "%s a stair" % updown
+	if flat == "":
+		return "straight " + climb
+	return climb + ", then " + flat
 
 
 static func _wicks(w: float) -> String:

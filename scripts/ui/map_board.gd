@@ -14,7 +14,7 @@ signal selection_changed(kind: String, key)   # kind is "chamber", "passage" or 
 signal passage_created(index: int)
 signal animation_finished
 
-const CELL := 80.0
+const CELL := 130.0
 const R := 20.0
 const LEVELS := [0, -1, -2]
 
@@ -32,7 +32,7 @@ var chambers: Dictionary = {}   # key -> {"level": int, "pos": Vector2i, "water"
 var passages: Array = []        # {"a", "b", "kind", "length", "hazard", "source"}; source is whose measurement, "" for the player's own
 var sel_kind := ""
 var sel_key = null              # chamber key (String) or passage index (int)
-var offset := Vector2(120, 120)
+var offset := Vector2(150, 150)
 var names: Dictionary = {}      # key -> label to draw
 var reveal_world = null         # set to the true World to draw the ending comparison
 var highlight_route: Array = []
@@ -48,6 +48,8 @@ var anim_title := ""
 var anim_caption := ""
 var anim_trail: Array = []      # [{"pos", "level"}]
 var anim_marks: Array = []      # [{"pos", "level", "mark"}]
+var anim_rations := 0           # days of food the party set out with
+var anim_used := 0
 
 var _dragging := false
 var _panning := false
@@ -83,8 +85,17 @@ func get_player_map() -> Dictionary:
 				"hazard": c["hazard"], "exits": c["exits"]}
 	var pas := []
 	for p in passages:
-		pas.append(p.duplicate())
+		var q: Dictionary = p.duplicate()
+		q["length"] = float(passage_days(p))
+		pas.append(q)
 	return {"chambers": chs, "passages": pas}
+
+
+## One square is a day; each level changed adds a day. Where you draw a place is its distance.
+func passage_days(p: Dictionary) -> int:
+	var ca: Dictionary = chambers[p["a"]]
+	var cb: Dictionary = chambers[p["b"]]
+	return absi(ca["pos"].x - cb["pos"].x) + absi(ca["pos"].y - cb["pos"].y) + absi(ca["level"] - cb["level"])
 
 
 # ---------- editing ----------
@@ -129,7 +140,7 @@ func connect_chambers(a: String, b: String) -> int:
 		if (p["a"] == a and p["b"] == b) or (p["a"] == b and p["b"] == a):
 			return i
 	var kind := "corridor" if chambers[a]["level"] == chambers[b]["level"] else "stair"
-	passages.append({"a": a, "b": b, "kind": kind, "length": 50.0, "hazard": "", "source": ""})
+	passages.append({"a": a, "b": b, "kind": kind, "hazard": ""})
 	passage_created.emit(passages.size() - 1)
 	_changed()
 	return passages.size() - 1
@@ -344,11 +355,8 @@ func _draw_map(font: Font) -> void:
 				draw_dashed_line(a, b, col, 2.5, 3.0)
 		if on_level:
 			var mid := (a + b) / 2.0
-			var label := "%d m" % int(p["length"])
-			if p["kind"] != "corridor":
-				label += " " + ("stair" if p["kind"] == "stair" else "shaft")
-			if source_names.has(p.get("source", "")):
-				label += "  (" + source_names[p["source"]] + ")"
+			var d := passage_days(p)
+			var label := "%d day%s" % [d, "" if d == 1 else "s"]
 			draw_string(font, mid + Vector2(6, -6), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, col)
 
 	# chambers: ghosts first, then this level on top
@@ -384,7 +392,9 @@ func is_animating() -> bool:
 	return anim_i >= 0
 
 
-func play(title: String, steps: Array) -> void:
+func play(title: String, steps: Array, rations: int = 0) -> void:
+	anim_rations = rations
+	anim_used = 0
 	anim_steps = steps
 	anim_title = title
 	anim_i = 0
@@ -416,6 +426,7 @@ func _process(delta: float) -> void:
 	if anim_i < anim_steps.size():
 		var st: Dictionary = anim_steps[anim_i]
 		anim_trail.append(st)
+		anim_used += int(st.get("days", 0))
 		if st["caption"] != "":
 			anim_caption = st["caption"]
 		if st["mark"] != "":
@@ -461,14 +472,22 @@ func _draw_animation(font: Font) -> void:
 		var lp := _lantern_pos()
 		var cur: Dictionary = anim_steps[min(anim_i, anim_steps.size() - 1)]
 		if cur["level"] == level:
-			draw_circle(lp, 16, Color(1.0, 0.8, 0.3, 0.25))
-			draw_circle(lp, 8, Color(1.0, 0.75, 0.2))
-			draw_arc(lp, 8, 0, TAU, 16, INK, 1.5)
-		# caption box
-		var box := Rect2(Vector2(16, size.y - 76), Vector2(560, 60))
-		draw_rect(box, Color(0.16, 0.13, 0.10, 0.88))
-		draw_string(font, box.position + Vector2(14, 24), anim_title, HORIZONTAL_ALIGNMENT_LEFT, 540, 15, PAPER)
-		draw_string(font, box.position + Vector2(14, 46), anim_caption, HORIZONTAL_ALIGNMENT_LEFT, 540, 15, Color(1.0, 0.8, 0.4))
+			# the party: three travelers walking together
+			for k in 3:
+				var off := Vector2(-9 + k * 9, (k % 2) * -5)
+				draw_circle(lp + off, 6, Color(0.85, 0.35, 0.15))
+				draw_arc(lp + off, 6, 0, TAU, 12, INK, 1.5)
+		# caption box with rations left
+		var box := Rect2(Vector2(16, size.y - 86), Vector2(620, 70))
+		draw_rect(box, Color(0.16, 0.13, 0.10, 0.9))
+		draw_string(font, box.position + Vector2(14, 24), anim_title, HORIZONTAL_ALIGNMENT_LEFT, 600, 15, PAPER)
+		draw_string(font, box.position + Vector2(14, 46), anim_caption, HORIZONTAL_ALIGNMENT_LEFT, 600, 15, Color(1.0, 0.8, 0.4))
+		if anim_rations > 0:
+			draw_string(font, box.position + Vector2(14, 64), "Rations:", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, PAPER)
+			for k in anim_rations:
+				var full := k < anim_rations - anim_used
+				var r := Rect2(box.position + Vector2(76 + k * 16, 54), Vector2(12, 12))
+				draw_rect(r, Color(0.85, 0.65, 0.25) if full else Color(PAPER, 0.15))
 		draw_string(font, Vector2(size.x - 190, size.y - 12), "click to hurry them along", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(INK, 0.5))
 
 
@@ -500,9 +519,11 @@ func _draw_reveal(font: Font) -> void:
 			draw_line(a, b, col, 3.0)
 		else:
 			draw_dashed_line(a, b, col, 3.0, 6.0)
-		var txt := "%d m" % int(p["length"])
+		var txt := "%d d" % int(p["length"])
 		if have:
-			txt += "  (you: %d)" % int(mine[w.edge_key(p["a"], p["b"])]["length"])
+			var yours := passage_days(mine[w.edge_key(p["a"], p["b"])])
+			if yours != int(p["length"]):
+				txt += "  (you drew %d)" % yours
 		draw_string(font, (a + b) / 2.0 + Vector2(6, -6), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, col)
 	for id in w.chambers:
 		var c: Dictionary = w.chambers[id]

@@ -20,23 +20,21 @@ const FACE := {"oriel": Color(0.35, 0.45, 0.60), "tamsin": Color(0.70, 0.50, 0.2
 const INTRO_PAGES := [
 	["Here Be", "You hold an old office. The Cartographer of the Commons has redrawn the same map for longer than anyone remembers, because the Commons has never changed. The gardens are lit, food appears, and the walls hold.\n\nThe map has never needed a second edition."],
 	["The wall", "Last night a section of the eastern wall fell. Behind it are passages no one has ever seen, cold air, and a low sound coming up from somewhere below.\n\nThree people went through before the Watch could stop them. Their letters came back through the old message tubes, and they are on your desk this morning."],
-	["How this works", "[b]Read[/b] the letters. Each traveler describes the places they found and how far apart they are, in their own way of measuring.\n\n[b]Draw[/b] the map from what they tell you.\n\n[b]Publish[/b] it. The Council sends an expedition that follows your map and packs for the distances it shows. Then you'll watch them go, and their letters will tell you where your map was wrong.\n\nPeople will walk your mistakes. Draw truly."],
+	["How this works", "[b]Read[/b] the letters. Each traveler says which way they went and how many days it took.\n\n[b]Draw[/b] the map. Every square is one day's walk, so where you put a place is how far away it is.\n\n[b]Publish[/b] it. The Council sends an expedition along your map, with food for the days it shows plus one spare. You'll watch them go, and their letters will tell you where your map was wrong.\n\nPeople will walk your mistakes. Draw truly."],
 ]
 
 ## Tutorial steps for edition 1. Each waits until the player has done it.
 const STEPS := {
 	1: "Start with the letters. Click [b]Oriel Vance[/b] in the list on the left and read what she found.",
-	2: "Oriel walked from the Breach to the [b]Long Gallery[/b]. Put it on the map: click an empty square to the right of the Breach.",
+	2: "Oriel says the [b]Long Gallery[/b] is a day east of the Breach. [b]Each square on the map is one day's walk.[/b]\n\nClick the empty square just right of the Breach to place a chamber there.",
 	3: "That circle is a place, but which one? Pick [b]Long Gallery[/b] in the dropdown under the map. You can only name places someone has written about.",
-	4: "Now draw the passage between them. Click [b]the Breach[/b], then hold [b]Shift[/b] and click [b]Long Gallery[/b].",
-	5: "Three people walked this passage, and they measured it three ways. Under the map, [b]Measured by[/b] shows whose figure the map uses.\n\nNobody measures exactly alike. Click [b]Reckonings[/b] above the map to see how each person's units are turned into meters.",
-	6: "The Reckonings start at the Commons standards, which are right for some people and wrong for others.\n\nOriel counted [b]133 paces[/b]. D. says [b]80 meters[/b]. If D. is right, what is one of Oriel's paces worth? Change it, and every passage Oriel measured updates at once.",
-	7: "That's the whole game: decide whom to trust and how each of them measures.\n\nNow draw everything else in the three letters. Stairs go down a level, so switch levels with the buttons above the map. Nobody has found water yet. With no route to the goal, travelers follow your map to its most promising edge and explore. Press [b]Publish edition[/b] when you're ready.",
-	8: "When a letter says a passage is drawn too long or too short, don't just fix that passage. Ask whose measurement it was, and correct their reckoning. Their other passages were probably off too.",
+	4: "Now draw the passage. Click [b]the Breach[/b], then hold [b]Shift[/b] and click [b]Long Gallery[/b].\n\nA passage costs one day per square between its ends, plus a day for each stair. You never type distances. Where you put things is the distance.",
+	5: "Now draw the rest of Oriel's letter, then read Tamsin's and D.'s and add what they found. Stairs lead to the level below, so switch levels with the buttons above the map.\n\n[b]Where two letters disagree, one person is wrong in a consistent way.[/b] Work out who.\n\nNobody has found water yet, but you can [b]guess[/b]. Place a chamber where you think water is, leave it as [b]? unknown[/b], tick [b]Water[/b], and connect it. Travelers will head for your guess and search from there. Press [b]Publish edition[/b] when you're ready.",
+	6: "Travelers pack food for the days your map shows plus one spare. If your map is shorter than the truth, they run out and turn back. If it's longer than the stores, the Council won't send them.\n\nWhen a letter says a passage is wrong, move the place, and think about who told you where it was.",
 }
 const EDITION_NOTES := {
-	3: "Pim never gives numbers. His words [b]\"not far\"[/b], [b]\"a long way\"[/b] and [b]\"forever\"[/b] are now in the Reckonings. Compare a passage Pim walked with one someone else measured to work out what he means. He is always right about what connects to what.",
-	4: "The keeper of the door measures in [b]breaths of the long fan[/b]. No one in the Commons uses that unit. Has anyone described the fan, and how fast it turns?",
+	3: "Pim always knows what connects to what. But compare his directions with someone else's for the same passage. Does he have one of them backwards?",
+	4: "The keeper of the door doesn't use compass directions. Work out which way \"toward your wound\" and \"toward the warm door\" must be from places you already know.",
 }
 
 var campaign: Campaign
@@ -51,9 +49,6 @@ var letter_view: RichTextLabel
 var props: HBoxContainer
 var readout: RichTextLabel
 var publish_btn: Button
-var reck_btn: Button
-var reck_panel: PanelContainer
-var reck_rows: VBoxContainer
 var level_btns: Dictionary = {}
 var note_panel: PanelContainer
 var note_text: RichTextLabel
@@ -133,14 +128,6 @@ func _build() -> void:
 		b.pressed.connect(func(): board.set_level(lvl))
 		top.add_child(b)
 		level_btns[lvl] = b
-	var gap := Control.new()
-	gap.custom_minimum_size.x = 16
-	top.add_child(gap)
-	reck_btn = Button.new()
-	reck_btn.text = "Reckonings"
-	reck_btn.toggle_mode = true
-	reck_btn.toggled.connect(_on_reckonings)
-	top.add_child(reck_btn)
 	var help := Label.new()
 	help.text = "   click: place or select   shift-click: connect   drag: move   right-drag: pan   del: remove"
 	help.add_theme_color_override("font_color", Color(PAPER, 0.7))
@@ -156,7 +143,6 @@ func _build() -> void:
 	board.animation_finished.connect(_play_next)
 	right.add_child(board)
 
-	_build_reckonings()
 	_build_note()
 
 	props = HBoxContainer.new()
@@ -203,21 +189,6 @@ func _paper_text(parent: Control, min_h: int) -> RichTextLabel:
 	return t
 
 
-func _build_reckonings() -> void:
-	reck_panel = PanelContainer.new()
-	var sb := _paper_style(Color(0.97, 0.94, 0.86))
-	sb.shadow_size = 6
-	sb.shadow_color = Color(0, 0, 0, 0.3)
-	reck_panel.add_theme_stylebox_override("panel", sb)
-	reck_panel.position = Vector2(16, 16)
-	reck_panel.custom_minimum_size.x = 470
-	reck_panel.visible = false
-	board.add_child(reck_panel)
-	reck_rows = VBoxContainer.new()
-	reck_rows.add_theme_constant_override("separation", 6)
-	reck_panel.add_child(reck_rows)
-
-
 func _build_note() -> void:
 	note_panel = PanelContainer.new()
 	var sb := _paper_style(Color(0.98, 0.95, 0.70))
@@ -249,16 +220,15 @@ func _refresh_all() -> void:
 	var ed := campaign.current_edition()
 	if campaign.finished:
 		edition_label.text = "The last edition is published"
-		brief_text.text = "Every letter is in. The map shows the Undercroft as it truly is. Passages you drew are green, with your length beside the true one."
+		brief_text.text = "Every letter is in. The map shows the Undercroft as it truly is. Passages you drew are green. Where yours was a different length, it says so."
 	else:
 		edition_label.text = ed["name"]
 		var exp := campaign.current_expedition()
-		brief_text.text = "[b]Goal:[/b] %s     [b]Stores:[/b] %d m of travel\n\n%s" % [ed.get("goal_text", ""),
+		brief_text.text = "[b]Goal:[/b] %s     [b]Stores:[/b] %d days of food\n\n%s" % [ed.get("goal_text", ""),
 				int(exp.get("stores", 450)), ed.get("brief", "")]
 	_refresh_letters()
 	_refresh_people()
 	_refresh_names()
-	_refresh_reckonings()
 	_on_map_changed()
 	_on_selection(board.sel_kind, board.sel_key)
 
@@ -344,61 +314,6 @@ func _refresh_names() -> void:
 	board.queue_redraw()
 
 
-func _refresh_reckonings() -> void:
-	for c in reck_rows.get_children():
-		c.queue_free()
-	var head := RichTextLabel.new()
-	head.bbcode_enabled = true
-	head.fit_content = true
-	head.add_theme_color_override("default_color", INK)
-	head.text = "[b]Reckonings[/b]: how you turn each person's measurements into meters. [i]Commons standards: a pace is 0.75 m, a lamplighter's wick about 100 m of walking.[/i]"
-	reck_rows.add_child(head)
-	for who in campaign.correspondents_heard():
-		for row_def in campaign.LEDGER_LABELS.get(who, []):
-			var row := HBoxContainer.new()
-			var l := Label.new()
-			l.text = row_def[1]
-			l.add_theme_color_override("font_color", INK)
-			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			row.add_child(l)
-			var spin := SpinBox.new()
-			spin.min_value = row_def[3]
-			spin.max_value = row_def[4]
-			spin.step = row_def[5]
-			spin.suffix = row_def[2]
-			spin.value = campaign.ledger[who][row_def[0]]
-			spin.custom_minimum_size.x = 110
-			var key: String = row_def[0]
-			spin.value_changed.connect(func(v):
-				campaign.ledger[who][key] = v
-				_apply_ledger()
-				if who == "oriel":
-					_tut_check("oriel_changed"))
-			row.add_child(spin)
-			reck_rows.add_child(row)
-
-
-## Recomputes every passage that uses someone's measurement.
-func _apply_ledger() -> void:
-	for p in board.passages:
-		if p.get("source", "") == "":
-			continue
-		for cl in campaign.claims_for(p["a"], p["b"]):
-			if cl["who"] == p["source"]:
-				p["length"] = snappedf(campaign.claim_meters(cl), 1.0)
-	board.queue_redraw()
-	_on_map_changed()
-	if board.sel_kind == "passage":
-		_on_selection("passage", board.sel_key)
-
-
-func _on_reckonings(on: bool) -> void:
-	reck_panel.visible = on
-	if on:
-		_refresh_reckonings()
-		_tut_check("reckonings_opened")
-
-
 # ---------- letters ----------
 
 func _show_letter(i: int) -> void:
@@ -417,15 +332,8 @@ func _show_letter(i: int) -> void:
 
 # ---------- map ----------
 
-func _on_passage_created(i: int) -> void:
-	var p: Dictionary = board.passages[i]
-	var cls := campaign.claims_for(p["a"], p["b"])
-	if cls.is_empty():
-		return
-	var pick: Dictionary = cls[0]
-	p["source"] = pick["who"]
-	p["kind"] = pick["kind"]
-	p["length"] = snappedf(campaign.claim_meters(pick), 1.0)
+func _on_passage_created(_i: int) -> void:
+	pass
 
 
 func _on_map_changed() -> void:
@@ -433,22 +341,24 @@ func _on_map_changed() -> void:
 	_tut_check("map")
 	if campaign.finished:
 		var s := campaign.score(campaign.last_map)
-		readout.text = ("You drew [b]%d[/b] of %d passages truly, with [b]%d[/b] that do not exist. Your lengths were off by %d percent on average. "
-				+ "Expeditions that reached their goal: %d. Came home hurt: %d.") % [s["right"], s["total"], s["phantom"],
-				int(s["mean_error"] * 100), s["reached"], s["hurt"]]
+		readout.text = ("You drew [b]%d[/b] of %d passages, [b]%d[/b] of them the right length, and [b]%d[/b] that do not exist. "
+				+ "Expeditions that reached their goal: %d. Came home hurt: %d.") % [s["right"], s["total"], s["exact"], s["phantom"],
+				s["reached"], s["hurt"]]
 		return
 	var pv := campaign.preview(board.get_player_map())
 	if pv.is_empty():
 		readout.text = ""
 		return
 	var goal_name: String = campaign.current_edition().get("goal_text", "reach the goal")
-	var txt := "The Council can spare stores for [b]%d m[/b]. " % int(pv["stores"])
+	var stores := int(pv["stores"])
+	var txt := "[b]Stores:[/b] %s %d days of food.   " % [_chips(stores, stores, "#d9a640"), stores]
 	if pv["route"].is_empty():
-		txt += "Your map shows no way to [b]%s[/b] yet. Travelers will take all the stores, follow your map to its most promising edge, and explore from there." % goal_name
+		txt += "Your map shows no way to [b]%s[/b] yet, so travelers will take everything and explore from its edge." % goal_name
 	else:
-		txt += "On your map, the way to [b]%s[/b] is %d m. Travelers would pack for %d m." % [goal_name, int(pv["cost"]), int(pv["pack"])]
-		if pv["pack"] > pv["stores"]:
-			txt += " [color=#e8a080]The Council will refuse this.[/color]"
+		var need := int(pv["pack"])
+		txt += "[b]Your route:[/b] %d days + 1 spare = %s %d" % [int(pv["cost"]), _chips(need, need, "#e8d8b0"), need]
+		if need > stores:
+			txt += "   [color=#e8a080]More than the stores. The Council will refuse.[/color]"
 	readout.text = txt
 	board.highlight_route = pv["route"]
 	board.queue_redraw()
@@ -469,7 +379,6 @@ func _on_publish() -> void:
 	_pending_results = {"name": ed_name, "outs": outs, "n": campaign.letters.size() - before, "first": before}
 	publish_btn.disabled = true
 	props.visible = false
-	reck_btn.button_pressed = false
 	note_panel.visible = false
 	board.highlight_route = []
 	_playback = outs.filter(func(o): return o["start"] == "breach")
@@ -483,7 +392,8 @@ func _play_next() -> void:
 	var o: Dictionary = _playback.pop_front()
 	var who: String = campaign.DISPLAY_NAMES.get(o["who"], o["who"])
 	var title := ("%s sets out alone" % who) if o["forced"] else ("The expedition with %s sets out" % who)
-	board.play(title, _steps_for(o))
+	var rations := 0 if o["forced"] else int(o.get("budget", 0))
+	board.play(title, _steps_for(o), rations)
 
 
 ## Builds playback steps from what happened. Places not on the player's map appear as "?".
@@ -510,7 +420,7 @@ func _steps_for(o: Dictionary) -> Array:
 					pos = last_pos + Vector2(board.CELL * 1.2, board.CELL * 0.4 * (1 if unknown_n % 2 else -1))
 					mark = "unknown"
 					cap = "Off the edge of your map: " + cap
-				steps.append({"pos": pos, "level": lvl, "caption": cap, "mark": mark})
+				steps.append({"pos": pos, "level": lvl, "caption": cap, "mark": mark, "days": int(f["length"])})
 				last_pos = pos
 				last_level = lvl
 				cur = to
@@ -587,7 +497,6 @@ func _chamber_props(key: String) -> void:
 			pick.select(pick.item_count - 1)
 	pick.item_selected.connect(func(i):
 		var new_key := board.rename(key, pick.get_item_metadata(i))
-		_reclaim_passages(new_key)
 		_on_selection("chamber", new_key))
 	props.add_child(pick)
 	var water := CheckBox.new()
@@ -599,16 +508,6 @@ func _chamber_props(key: String) -> void:
 	props.add_child(_hazard_picker(c["hazard"], func(h): board.set_chamber_prop(board.sel_key, "hazard", h)))
 
 
-## After naming a chamber, passages drawn to it may now have measurements in the letters.
-func _reclaim_passages(key: String) -> void:
-	for i in board.passages.size():
-		var p: Dictionary = board.passages[i]
-		if (p["a"] == key or p["b"] == key) and p.get("source", "") == "":
-			_on_passage_created(i)
-	board.queue_redraw()
-	_on_map_changed()
-
-
 func _passage_props(i: int) -> void:
 	var p: Dictionary = board.passages[i]
 	var nm := Label.new()
@@ -618,43 +517,14 @@ func _passage_props(i: int) -> void:
 	nm.custom_minimum_size.x = 150
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	props.add_child(nm)
-	var kind := _compact(OptionButton.new(), 100)
+	var kind := _compact(OptionButton.new(), 110)
 	for k in KINDS:
 		kind.add_item(k)
 	kind.select(KINDS.find(p["kind"]))
-	kind.item_selected.connect(func(j):
-		board.set_passage_prop(i, "kind", KINDS[j])
-		_apply_ledger())
+	kind.item_selected.connect(func(j): board.set_passage_prop(i, "kind", KINDS[j]))
 	props.add_child(kind)
-
-	_label("Measured by")
-	var src := _compact(OptionButton.new(), 200)
-	var cls := campaign.claims_for(p["a"], p["b"])
-	for cl in cls:
-		src.add_item(cl["text"])
-		src.set_item_metadata(src.item_count - 1, cl["who"])
-		if cl["who"] == p.get("source", ""):
-			src.select(src.item_count - 1)
-	src.add_item("my own figure")
-	src.set_item_metadata(src.item_count - 1, "")
-	if p.get("source", "") == "":
-		src.select(src.item_count - 1)
-	src.item_selected.connect(func(j):
-		board.set_passage_prop(i, "source", src.get_item_metadata(j))
-		_apply_ledger()
-		_tut_check("map"))
-	props.add_child(src)
-
-	var len_box := SpinBox.new()
-	len_box.min_value = 0
-	len_box.max_value = 2000
-	len_box.suffix = "m"
-	len_box.custom_minimum_size.x = 90
-	len_box.value = p["length"]
-	len_box.editable = p.get("source", "") == ""
-	len_box.tooltip_text = "Set by the Reckonings while a measurement is chosen. Choose \"my own figure\" to type a length."
-	len_box.value_changed.connect(func(v): board.set_passage_prop(i, "length", v))
-	props.add_child(len_box)
+	var d := board.passage_days(p)
+	_label("%d day%s" % [d, "" if d == 1 else "s"])
 	props.add_child(_hazard_picker(p["hazard"], func(h): board.set_passage_prop(i, "hazard", h)))
 	var del := Button.new()
 	del.text = "Remove"
@@ -670,6 +540,10 @@ func _hazard_picker(current: String, on_pick: Callable) -> OptionButton:
 			o.select(j)
 	o.item_selected.connect(func(j): on_pick.call(HAZARDS[j][0]))
 	return o
+
+
+func _chips(n: int, _total: int, color: String) -> String:
+	return "[color=%s]%s[/color]" % [color, "■".repeat(n)]
 
 
 func _compact(o: OptionButton, w: int) -> OptionButton:
@@ -742,7 +616,7 @@ const OUTCOME_WORDS := {
 	"reached_goal": "reached the goal",
 	"turned_back": "turned back when their stores ran low",
 	"injured": "met a danger your map didn't show, and came home hurt",
-	"refused": "never left. The Council refused, because your map made the way longer than the stores allow",
+	"refused": "never left. The Council refused, because your map made the way longer than the stores",
 	"explored": "explored past the edge of your map and came home",
 	"stuck": "found no way on and came home",
 }
@@ -765,9 +639,9 @@ func _show_results(ed_name: String, outs: Array, n_letters: int, first_letter: i
 
 
 func _edition_note() -> void:
-	if tut_step == 7:
-		tut_step = 8
-		_note(STEPS[8], true)
+	if tut_step == 5:
+		tut_step = 6
+		_note(STEPS[6], true)
 	elif EDITION_NOTES.has(campaign.index) and not campaign.finished:
 		_note(EDITION_NOTES[campaign.index], true)
 
@@ -781,7 +655,7 @@ func _note(text: String, closable: bool) -> void:
 
 
 func _tut_check(_event: String = "") -> void:
-	if tut_step <= 0 or tut_step >= 7 or board == null:
+	if tut_step <= 0 or tut_step >= 5 or board == null:
 		return
 	var before := tut_step
 	match tut_step:
@@ -797,12 +671,6 @@ func _tut_check(_event: String = "") -> void:
 		4:
 			if _tut_passage() != null:
 				tut_step = 5
-		5:
-			if _event == "reckonings_opened":
-				tut_step = 6
-		6:
-			if _event == "oriel_changed":
-				tut_step = 7
 	if tut_step != before:
 		_note(STEPS[tut_step], false)
 		_tut_check()

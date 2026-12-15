@@ -24,6 +24,7 @@ func load_json(path: String) -> bool:
 		if not chambers.has(p["a"]) or not chambers.has(p["b"]):
 			push_error("World: passage %s-%s names an unknown chamber" % [p["a"], p["b"]])
 			return false
+		p["length"] = float(days_between(chambers[p["a"]], chambers[p["b"]]))
 		passages.append(p)
 		_adj[p["a"]].append(p)
 		_adj[p["b"]].append(p)
@@ -39,6 +40,13 @@ func get_passage(a: String, b: String):
 		if other_end(p, a) == b:
 			return p
 	return null
+
+
+## One square is a day; each level changed adds a day.
+static func days_between(ca: Dictionary, cb: Dictionary) -> int:
+	var dx: int = absi(int(ca["pos"][0]) - int(cb["pos"][0]))
+	var dy: int = absi(int(ca["pos"][1]) - int(cb["pos"][1]))
+	return dx + dy + absi(int(ca["level"]) - int(cb["level"]))
 
 
 static func other_end(p: Dictionary, id: String) -> String:

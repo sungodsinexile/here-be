@@ -101,22 +101,11 @@ func _deduce(letters: Array, style: String) -> Dictionary:
 
 
 func _estimate(f: Dictionary, style: String) -> float:
-	var v = f.get("value")
-	match f.get("unit", "meters"):
-		"paces":
-			return v * (0.6 if style == "careful" else 0.75)
-		"wicks":
-			var m: float = v * 100.0
-			if style == "careful" and f["kind"] != "corridor":
-				m /= 2.0
-			return m
-		"fan_breaths":
-			return v * 30.0 if style == "careful" else v * 3.0   # naive reads "breath" literally
-		"vague":
-			if style == "careful":
-				return {"not far": 35.0, "a long way": 70.0, "forever": 110.0}.get(f.get("vague", ""), 60.0)
-			return 60.0
-	return float(v)
+	var d: float = float(f.get("days", 1))
+	# the careful player has noticed Tamsin counts every stair as two days
+	if style == "careful" and f["by"] == "tamsin":
+		d -= absf(float(f.get("dl", 0)))
+	return d
 
 
 func _map_error(pmap: Dictionary) -> String:
@@ -128,6 +117,6 @@ func _map_error(pmap: Dictionary) -> String:
 		if p == null:
 			errs.append("phantom %s-%s" % [pp["a"], pp["b"]])
 			continue
-		total += absf(pp["length"] - p["length"]) / p["length"]
+		total += absf(pp["length"] - p["length"]) / maxf(p["length"], 1.0)
 		n += 1
 	return "%d passages drawn, mean length error %d%%, %s" % [n, int(100.0 * total / max(n, 1)), str(errs)]

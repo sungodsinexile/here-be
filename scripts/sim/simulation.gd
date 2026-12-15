@@ -20,9 +20,9 @@ extends RefCounted
 const World = preload("res://scripts/sim/world.gd")
 
 const STEP_LIMIT := 40
-const SUPPLY_MARGIN := 1.15      # travelers pack 15 percent more than the map says they need
-const SUPPLY_EXTRA := 30.0       # plus a small fixed reserve
-const DEFAULT_STORES := 450.0    # the Council's stores for one expedition, stated in each edition's brief
+const SUPPLY_MARGIN := 1.0       # travelers pack the days the map shows
+const SUPPLY_EXTRA := 1.0        # plus one spare day
+const DEFAULT_STORES := 8.0    # the Council's stores for one expedition, stated in each edition's brief
 
 
 static func resolve(world: World, pmap: Dictionary, exp: Dictionary) -> Dictionary:
@@ -85,7 +85,7 @@ static func resolve(world: World, pmap: Dictionary, exp: Dictionary) -> Dictiona
 					facts.append({"t": "no_passage", "a": cur, "b": nxt})
 					mode = "explore"
 		if mode == "explore":
-			p = _choose_explore(world, cur, visited_edges, prefer)
+			p = _choose_explore(world, cur, visited_edges, prefer, pmap)
 			if p == null:
 				facts.append({"t": "dead_end", "c": cur})
 				status = "stuck"
@@ -108,7 +108,11 @@ static func resolve(world: World, pmap: Dictionary, exp: Dictionary) -> Dictiona
 
 		used += step_cost
 		visited_edges[World.edge_key(cur, nxt)] = true
-		facts.append({"t": "walked", "a": cur, "b": nxt, "kind": p["kind"], "length": float(p["length"])})
+		var ca: Dictionary = world.chambers[cur]
+		var cb: Dictionary = world.chambers[nxt]
+		facts.append({"t": "walked", "a": cur, "b": nxt, "kind": p["kind"], "length": float(p["length"]),
+				"dx": int(cb["pos"][0]) - int(ca["pos"][0]), "dy": int(cb["pos"][1]) - int(ca["pos"][1]),
+				"dl": int(cb["level"]) - int(ca["level"])})
 		cur = nxt
 		path.append(cur)
 		facts.append(_arrived(world, cur))
@@ -243,7 +247,8 @@ static func _arrived(world: World, id: String) -> Dictionary:
 
 
 ## When the map runs out, travelers explore: unwalked passages first, by preference.
-static func _choose_explore(world: World, cur: String, visited_edges: Dictionary, prefer: String):
+static func _choose_explore(world: World, cur: String, visited_edges: Dictionary, prefer: String, pmap: Dictionary = {}):
+	var drawn: Dictionary = pmap.get("chambers", {})
 	var options: Array = []
 	for p in world.passages_from(cur):
 		var nb := World.other_end(p, cur)
@@ -255,6 +260,11 @@ static func _choose_explore(world: World, cur: String, visited_edges: Dictionary
 	if options.is_empty():
 		return null
 	options.sort_custom(func(x, y):
+		# explorers want somewhere not already on the map
+		var nx: bool = not drawn.has(World.other_end(x, cur))
+		var ny: bool = not drawn.has(World.other_end(y, cur))
+		if nx != ny:
+			return nx
 		var lx: int = world.chambers[World.other_end(x, cur)]["level"]
 		var ly: int = world.chambers[World.other_end(y, cur)]["level"]
 		if prefer == "down" and lx != ly:

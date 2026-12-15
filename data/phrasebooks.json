@@ -1,5 +1,5 @@
 {
-  "_note": "Templates for generated letters. {from} and {to} are chamber names as this correspondent says them, {dist} is a distance in their own unit, {exits} a count of ways out, {kind} the passage type in their words. Each list is picked from by a seeded random choice so the same run always reads the same. Each template is used at most once per letter; when a list runs out the plain fallback is used. first_sight lines are authored descriptions used the first time anyone reports a chamber.",
+  "_note": "Templates for generated letters. {from} and {to} are chamber names as this correspondent says them, {dir} the way between them in their words (directions and days), {dist} a number of days, {kind} the passage type. Each template is used at most once per letter and rotates across the game. first_sight lines are authored descriptions used the first time anyone reports a chamber.",
   "oriel": {
     "signature": "Oriel Vance, apprentice surveyor",
     "opening": [
@@ -16,10 +16,10 @@
       "shaft": "a shaft"
     },
     "walked": [
-      "From {from} to {to} is {dist} by {kind}.",
-      "{kind_cap} runs from {from} to {to}. I counted {dist}.",
-      "{to} lies {dist} from {from}, by {kind}.",
-      "By {kind} from {from} to {to}: {dist}."
+      "{to} lies {dir} of {from}, by {kind}.",
+      "From {from}, {to} is {dir}. I paced it twice.",
+      "{kind_cap} runs from {from} to {to}: {dir}.",
+      "{to} is {dir} from {from}."
     ],
     "arrived_new": [
       "{to} has {exits} ways out.",
@@ -60,11 +60,11 @@
       "Your map was good to {to}. I have nothing to correct there."
     ],
     "map_wrong": [
-      "Your map has {from} to {to} too {wrong}. I counted {dist}.",
-      "The leg from {from} to {to} is drawn too {wrong}. My count is {dist}."
+      "Your map has {from} to {to} at {mapdays}. It is {dist}. I'm certain.",
+      "The leg from {from} to {to} is drawn wrong. Your map says {mapdays}; I walked it in {dist}."
     ],
     "fallback_arrived": "{to}, {exits} ways out.",
-    "fallback_walked": "{from} to {to}, {dist}."
+    "fallback_walked": "{from} to {to}, {dir}."
   },
   "tamsin": {
     "signature": "Tamsin, lamplighter of the east districts",
@@ -82,9 +82,9 @@
       "shaft": "a shaft, and I'll not do that again"
     },
     "walked": [
-      "{from} to {to}, {kind}. That took {dist}.",
-      "It's {dist} from {from} to {to}, {kind}.",
-      "Between {from} and {to} I burned {dist}."
+      "From {from} to {to} is {dir}.",
+      "{to}? That's {dir} from {from}.",
+      "Between {from} and {to}: {dir}."
     ],
     "arrived_new": [
       "{to} has {exits} ways out, if you count the ones I didn't like the look of.",
@@ -126,10 +126,11 @@
       "Your map walked us to {to} like a lamplit street. Not a step wrong."
     ],
     "map_wrong": [
-      "Your map has {from} to {to} too {wrong}, Cartographer. I burned {dist} on it."
+      "Your map says {from} to {to} is {mapdays}, Cartographer. It took me {dist}."
     ],
     "fallback_arrived": "{to}, {exits} ways out.",
-    "fallback_walked": "{from} to {to}, {dist}."
+    "fallback_walked": "{from} to {to}, {dir}.",
+    "stair": "{updown} a stair that took me {n}, curse my knees"
   },
   "pim": {
     "signature": "Pim",
@@ -145,15 +146,10 @@
       "stair": "stairs",
       "shaft": "a big hole"
     },
-    "vague": {
-      "not far": "not far at all",
-      "a long way": "a long long way",
-      "forever": "FOREVER"
-    },
     "walked": [
-      "Then I went from {from} through {kind} to {to}. It was {dist}.",
-      "From {from} there's {kind} to {to}, it's {dist}.",
-      "I went {dist} from {from} to {to}, through {kind}."
+      "Then I went {dir} from {from} to {to}.",
+      "From {from} I went {dir} and got to {to}.",
+      "{to} is {dir} from {from}."
     ],
     "arrived_new": [
       "{to} has {exits} ways out, I counted.",
@@ -194,10 +190,10 @@
       "Your map was right up to {to}. Good job."
     ],
     "map_wrong": [
-      "The map is wrong about {from} to {to}. It's {dist}."
+      "The map is wrong about {from} to {to}. It's {dist} not {mapdays}."
     ],
     "fallback_arrived": "Then {to}. {exits} ways out.",
-    "fallback_walked": "Then {to}, {dist}."
+    "fallback_walked": "Then {dir} to {to}."
   },
   "dace": {
     "signature": "D.",
@@ -214,8 +210,8 @@
       "shaft": "shaft"
     },
     "walked": [
-      "{from} to {to}, {kind}, {dist}.",
-      "{kind_cap}, {from} to {to}. {dist}."
+      "{from} to {to}: {dir}.",
+      "{to}. From {from}, {dir}."
     ],
     "arrived_new": [
       "{to}. {exits} exits.",
@@ -255,10 +251,17 @@
       "Your map holds to {to}."
     ],
     "map_wrong": [
-      "{from} to {to} is wrong on your map. {dist}."
+      "{from} to {to} is wrong on your map. {dist}, not {mapdays}."
     ],
     "fallback_arrived": "{to}, {exits} exits.",
-    "fallback_walked": "{from} to {to}, {dist}."
+    "fallback_walked": "{from} to {to}: {dir}.",
+    "compass": {
+      "east": "E",
+      "west": "W",
+      "north": "N",
+      "south": "S"
+    },
+    "digits": true
   },
   "stranger": {
     "signature": "the one who keeps the door",
@@ -284,9 +287,9 @@
       "shaft": "a fall"
     },
     "walked": [
-      "From {from} to {to} is {dist}, {kind}.",
-      "{to} is {dist} from {from}. {kind_cap}.",
-      "Go from {from} to {to}. It is {dist}."
+      "From {from}, {to} is {dir}.",
+      "Go {dir} from {from}. There is {to}.",
+      "{to} is {dir} from {from}."
     ],
     "arrived_new": [
       "{to} has {exits} ways.",
@@ -326,7 +329,13 @@
       "Your drawing is wrong between {from} and {to}. It is {dist}."
     ],
     "fallback_arrived": "{to}, {exits} ways.",
-    "fallback_walked": "{from} to {to}, {dist}."
+    "fallback_walked": "{from} to {to}, {dir}.",
+    "compass": {
+      "east": "toward the warm door",
+      "west": "toward your wound",
+      "north": "toward the fan",
+      "south": "toward the deep"
+    }
   },
   "hazard_words": {
     "dead_air": "dead air",
@@ -337,7 +346,7 @@
   "first_sight": {
     "oriel": {
       "long_gallery": "The Long Gallery is lined with dead light panels. Every surface hums. I could feel it in my teeth while I counted.",
-      "fan_hall": "In Fan Hall a fan as wide as a district turns in the ceiling. I timed it against my pulse. One turn every half minute, near enough.",
+      "fan_hall": "In Fan Hall a fan as wide as a district turns in the ceiling, slow as breathing.",
       "watch_post": "The Watch Post is not ours, I think. Cots, ration tins, a logbook with the last pages torn out. Someone of the Watch has known this place for years.",
       "wet_cistern": "The Wet Cistern is a great round tank, full to the brim with clean, cold water.",
       "dry_cistern": "The Dry Cistern is a round tank as big as a square at home, and empty. My lamp burned low near the bottom.",

@@ -31,23 +31,24 @@ func _process(_delta: float) -> bool:
 		8:
 			var b = main.board
 			main._show_letter(0)
-			var spots := {"long_gallery": [Vector2i(2, 0), 0], "fan_hall": [Vector2i(4, 0), 0], "watch_post": [Vector2i(4, 2), 0],
-					"stair_foot": [Vector2i(2, 1), -1], "pipe_gallery": [Vector2i(2, 3), -1]}
+			var spots := {"long_gallery": [Vector2i(1, 0), 0], "fan_hall": [Vector2i(2, 0), 0], "watch_post": [Vector2i(2, 1), 0],
+					"stair_foot": [Vector2i(1, 0), -1], "pipe_gallery": [Vector2i(1, 1), -1]}
 			for id in spots:
 				b.rename(b.add_chamber(spots[id][0], spots[id][1]), id)
 			for e in [["breach", "long_gallery"], ["long_gallery", "fan_hall"], ["fan_hall", "watch_post"],
 					["long_gallery", "stair_foot"], ["stair_foot", "pipe_gallery"]]:
 				b.connect_chambers(e[0], e[1])
-			main.reck_btn.button_pressed = true
+			var g: String = b.add_chamber(Vector2i(0, 1), -1)
+			b.set_chamber_prop(g, "water", true)
+			b.connect_chambers("pipe_gallery", g)
 			b._select("passage", 0)
 		12: _shot("r1_reckonings")
 		13:
-			main.reck_btn.button_pressed = false
 			main._on_publish()
-		60: _shot("r2_playback")
-		61: main.board.anim_speed = 30.0
-	if frames > 70 and not main.board.is_animating() and frames < 400:
-		if not FileAccess.file_exists("/tmp/r3_results.png") or frames == 71:
+		75: _shot("r2_playback")
+		76: main.board.anim_speed = 30.0
+	if frames > 80 and not main.board.is_animating() and frames < 400:
+		if not FileAccess.file_exists("/tmp/r3_results.png") or frames == 81:
 			_shot("r3_results")
 			_press_overlay()
 			frames = 400

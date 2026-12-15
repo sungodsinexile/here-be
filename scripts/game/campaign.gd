@@ -24,28 +24,7 @@ var seen: Dictionary = {}       # chambers already described once
 var finished := false
 var last_map: Dictionary = {}
 var exits_heard: Dictionary = {"breach": 1}   # chamber id -> ways out, as reported in letters
-var claims: Dictionary = {}      # edge key -> {who: {"value", "unit", "vague", "kind"}}
 var last_seen: Dictionary = {}   # who -> {"at": chamber id, "status": String, "edition": int}
-
-## How the player converts each person's unit into meters. Starts at the Commons standard,
-## which is right for some people and wrong for others. Finding out which is the game.
-var ledger := {
-	"oriel": {"m_per_unit": 0.75},
-	"tamsin": {"m_per_unit": 100.0, "stair_scale": 1.0},
-	"dace": {"m_per_unit": 1.0},
-	"stranger": {"m_per_unit": 3.0},
-	"pim": {"not far": 50.0, "a long way": 100.0, "forever": 200.0},
-}
-const LEDGER_LABELS := {
-	"oriel": [["m_per_unit", "One of Oriel's paces is worth", "m", 0.3, 1.2, 0.01]],
-	"tamsin": [["m_per_unit", "One of Tamsin's wicks walks", "m", 20.0, 200.0, 1.0],
-			["stair_scale", "On stairs and shafts, count her wicks at", "x", 0.25, 2.0, 0.05]],
-	"dace": [["m_per_unit", "One of D.'s meters is worth", "m", 0.5, 1.5, 0.01]],
-	"stranger": [["m_per_unit", "One breath of the long fan is", "m", 1.0, 60.0, 0.5]],
-	"pim": [["not far", "When Pim says \"not far\", he means", "m", 5.0, 300.0, 5.0],
-			["a long way", "When Pim says \"a long way\", he means", "m", 5.0, 300.0, 5.0],
-			["forever", "When Pim says \"forever\", he means", "m", 5.0, 400.0, 5.0]],
-}
 
 
 func setup() -> bool:
@@ -117,11 +96,7 @@ func _run(i: int, pmap: Dictionary) -> void:
 			if r["t"] == "arrived":
 				_hear(r["c"], who)
 				exits_heard[r["c"]] = r["exits"]
-			elif r["t"] == "walked":
-				var key := World.edge_key(r["a"], r["b"])
-				if not claims.has(key):
-					claims[key] = {}
-				claims[key][who] = {"value": r["value"], "unit": r["unit"], "vague": r.get("vague", ""), "kind": r["kind"]}
+
 		# Story postscripts on planned expeditions only make sense if the travelers got there.
 		var ps: String = exp.get("postscript", "")
 		if not exp.has("forced_path") and out["status"] != "reached_goal":
@@ -131,6 +106,7 @@ func _run(i: int, pmap: Dictionary) -> void:
 				"text": text, "status": out["status"]})
 		outcomes.append({"edition": i, "exp_id": exp["id"], "who": who, "status": out["status"],
 				"end": out["end"], "path": out["path"], "facts": out["facts"], "forced": exp.has("forced_path"),
+				"budget": out.get("budget", 0.0),
 				"start": exp.get("start", "breach")})
 		last_seen[who] = {"at": out["end"], "status": out["status"], "edition": i}
 
@@ -170,7 +146,7 @@ func preview(pmap: Dictionary) -> Dictionary:
 	var route := Sim.plan_route(world, pmap, "breach", exp.get("goal", {"type": "explore"}))
 	var stores: float = exp.get("stores", Sim.DEFAULT_STORES)
 	if route.is_empty():
-		return {"route": [], "cost": 0.0, "pack": 0.0, "stores": stores}
+		return {"route": [], "cost": 0.0, "pack": stores, "stores": stores}
 	var cost := Sim.planned_cost(world, pmap, route)
 	return {"route": route, "cost": cost, "pack": cost * Sim.SUPPLY_MARGIN + Sim.SUPPLY_EXTRA, "stores": stores}
 
@@ -179,14 +155,15 @@ func preview(pmap: Dictionary) -> Dictionary:
 func score(pmap: Dictionary) -> Dictionary:
 	var right := 0
 	var phantom := 0
-	var err := 0.0
+	var exact := 0
 	for pp in pmap.get("passages", []):
 		var p = world.get_passage(pp["a"], pp["b"])
 		if p == null:
 			phantom += 1
 			continue
 		right += 1
-		err += absf(float(pp["length"]) - float(p["length"])) / float(p["length"])
+		if int(pp["length"]) == int(p["length"]):
+			exact += 1
 	var reached := 0
 	var hurt := 0
 	for o in outcomes:
@@ -195,54 +172,13 @@ func score(pmap: Dictionary) -> Dictionary:
 		elif o["status"] == "injured":
 			hurt += 1
 	return {"right": right, "phantom": phantom, "total": world.passages.size(),
-			"mean_error": err / max(right, 1), "reached": reached, "hurt": hurt}
-
-
-# ---------- claims and the ledger ----------
-
-## Everyone who has measured the passage between a and b: [{who, value, unit, vague, kind, text}].
-func claims_for(a: String, b: String) -> Array:
-	var out: Array = []
-	var c: Dictionary = claims.get(World.edge_key(a, b), {})
-	for who in c:
-		var cl: Dictionary = c[who].duplicate()
-		cl["who"] = who
-		cl["text"] = "%s: %s" % [DISPLAY_NAMES.get(who, who), claim_words(cl)]
-		out.append(cl)
-	return out
-
-
-static func claim_words(cl: Dictionary) -> String:
-	match cl["unit"]:
-		"paces":
-			return "%d paces" % cl["value"]
-		"wicks":
-			return Letters._wicks(float(cl["value"]))
-		"meters":
-			return "%d meters" % cl["value"]
-		"fan_breaths":
-			return "%d breaths" % cl["value"]
-		"vague":
-			return "\"%s\"" % cl["vague"]
-	return str(cl["value"])
-
-
-## A claim converted to meters by the player's current ledger.
-func claim_meters(cl: Dictionary) -> float:
-	var who: String = cl["who"]
-	var l: Dictionary = ledger.get(who, {})
-	if cl["unit"] == "vague":
-		return float(l.get(cl["vague"], 60.0))
-	var m: float = float(cl["value"]) * float(l.get("m_per_unit", 1.0))
-	if who == "tamsin" and cl["kind"] != "corridor":
-		m *= float(l.get("stair_scale", 1.0))
-	return m
+			"exact": exact, "reached": reached, "hurt": hurt}
 
 
 ## Which people the player has heard from, in order of first letter.
 func correspondents_heard() -> Array:
 	var out: Array = []
 	for l in letters:
-		if ledger.has(l["who"]) and not l["who"] in out:
+		if DISPLAY_NAMES.has(l["who"]) and l["who"] != "hearthward" and not l["who"] in out:
 			out.append(l["who"])
 	return out

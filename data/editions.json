@@ -25,7 +25,8 @@
             "stair_foot",
             "pipe_gallery"
           ],
-          "budget": 9999
+          "budget": 9999,
+          "postscript": "One of the pipes in Pipe Gallery drips, and the drip runs off to the west. There's water somewhere past there, Cartographer. I'd bet my lamp on it."
         },
         {
           "id": "dace_desertion",
@@ -54,10 +55,10 @@
             "type": "water"
           },
           "prefer": "new",
-          "stores": 380
+          "stores": 6
         }
       ],
-      "brief": "The Council asks for water past the breach, so that expeditions can go further. Our stores can supply 380 meters of travel. Publish when your map is ready.",
+      "brief": "The Council asks for water past the breach, so that expeditions can go further. We can spare six days of food.",
       "goal_text": "find water"
     },
     {
@@ -72,7 +73,7 @@
             "target": "sounding_floor"
           },
           "prefer": "down",
-          "stores": 600,
+          "stores": 8,
           "postscript": "And Cartographer, past that water something is singing. Low, like the whole floor is humming."
         },
         {
@@ -89,7 +90,7 @@
           "postscript": "I followed the volunteers and then I got lost. I'm ok. Please don't tell my mum yet."
         }
       ],
-      "brief": "Since the breach, a low sound has come up through the floors of the eastern districts. Find its source. Stores for 600 meters of travel.",
+      "brief": "Since the breach, a low sound has come up through the floors of the eastern districts. Find its source. Eight days of food.",
       "goal_text": "find the source of the sound"
     },
     {
@@ -103,7 +104,7 @@
             "type": "chamber",
             "target": "ledge_camp"
           },
-          "stores": 340,
+          "stores": 7,
           "postscript": "Pim was not here. Someone had banked the fire and left a note in a child's hand. It says GONE WITH THE SOLDIER.",
           "postscript_failed": "We never reached him, Cartographer. I keep thinking of him alone down there."
         },
@@ -135,7 +136,7 @@
           "postscript": "Your child is safe. The soldier carried him through the keeping place. I watched from the mouths."
         }
       ],
-      "brief": "The boy Pim followed the last expedition and has not come home. Bring him back. Stores for 340 meters of travel. Do not waste them.",
+      "brief": "The boy Pim followed the last expedition and has not come home. Bring him back. Seven days of food. Do not waste them.",
       "goal_text": "bring Pim home"
     },
     {
@@ -149,22 +150,21 @@
             "type": "chamber",
             "target": "strangers_gate"
           },
-          "stores": 470,
+          "stores": 8,
           "postscript": "The keeper of the door is real, Cartographer. She is old and very tall, and she smells of lamp oil, same as me. She gave me something for you. A letter that fell out of her tubes from the other direction. I've put it in with this one.",
           "postscript_failed": "We never found the door-keeper. But when I got home there was a letter in our tube that none of us wrote. It's in with this one."
         }
       ],
-      "brief": "Someone beyond the breach is answering our letters. The Council wants to meet them. Stores for 470 meters of travel.",
+      "brief": "Someone beyond the breach is answering our letters. The Council wants to meet them. Eight days of food.",
       "goal_text": "meet whoever is answering our letters"
     }
   ],
   "reference_card": {
-    "title": "Reckonings of the Commons",
+    "title": "How the map works",
     "lines": [
-      "A pace is three quarters of a meter, as every apprentice learns.",
-      "A lamplighter's wick lasts about a hundred meters of steady walking.",
-      "The Watch reckons in meters and rounds to the nearest five.",
-      "Stairs take longer than they look. Shafts take longer still, and rope."
+      "Each square is one day's walk.",
+      "A stair or shaft adds a day.",
+      "Travelers pack the days your map shows, plus one spare."
     ]
   },
   "finale_letter": "letters/finale.md"

@@ -1,83 +1,379 @@
 {
   "schema_version": 1,
-  "units_note": "All true lengths are in meters. Walking speed is 1 m/s on flat ground; stairs and shafts cost extra time (see passage kinds).",
+  "units_note": "One grid square is one day's walk. A passage costs the squares between its ends (east-west plus north-south), plus one day for each level climbed or descended. Lengths are computed from positions, never stored. North is up (negative y).",
   "levels": [
-    {"id": 0, "name": "Breach level"},
-    {"id": -1, "name": "First under"},
-    {"id": -2, "name": "Second under"}
+    {
+      "id": 0,
+      "name": "Breach level"
+    },
+    {
+      "id": -1,
+      "name": "First under"
+    },
+    {
+      "id": -2,
+      "name": "Second under"
+    }
   ],
   "passage_kinds": {
-    "corridor": {"time_factor": 1.0},
-    "stair": {"time_factor": 1.6},
-    "shaft": {"time_factor": 2.5, "needs_rope": true}
+    "corridor": {
+      "time_factor": 1.0
+    },
+    "stair": {
+      "time_factor": 1.0
+    },
+    "shaft": {
+      "time_factor": 1.0,
+      "needs_rope": true
+    }
   },
   "chambers": [
-    {"id": "breach", "name": "The Breach", "level": 0, "pos": [0, 0], "water": false, "hazard": null,
-     "desc": "The collapsed outer wall of the Commons. Warm air from home on one side, cold air on the other."},
-    {"id": "long_gallery", "name": "Long Gallery", "level": 0, "pos": [2, 0], "water": false, "hazard": null,
-     "desc": "A narrow gallery lined with dead light panels. Every surface hums faintly."},
-    {"id": "fan_hall", "name": "Fan Hall", "level": 0, "pos": [4, 0], "water": false, "hazard": null,
-     "desc": "A vast fan turns slowly in the ceiling. One rotation takes about half a minute."},
-    {"id": "watch_post", "name": "Watch Post", "level": 0, "pos": [4, 2], "water": false, "hazard": null,
-     "desc": "A forward post the Commons Watch built in secret years ago. Cots, ration tins, a logbook."},
-    {"id": "dry_cistern", "name": "Dry Cistern", "level": 0, "pos": [2, -2], "water": false, "hazard": "dead_air",
-     "desc": "A great round tank, empty. The air at the bottom does not move and lamps gutter in it."},
-
-    {"id": "stair_foot", "name": "Stair Foot", "level": -1, "pos": [2, 0], "water": false, "hazard": null,
-     "desc": "The bottom of a long switchback stair. Three ways out."},
-    {"id": "pipe_gallery", "name": "Pipe Gallery", "level": -1, "pos": [2, 2], "water": false, "hazard": null,
-     "desc": "Pipes as wide as a person run along the walls. Some are warm. One drips."},
-    {"id": "wet_cistern", "name": "Wet Cistern", "level": -1, "pos": [0, 2], "water": true, "hazard": null,
-     "desc": "A tank like the dry one above, but full of clean, cold water."},
-    {"id": "hollow", "name": "The Hollow", "level": -1, "pos": [4, -2], "water": false, "hazard": null,
-     "desc": "A chamber so large the far wall is lost in the dark. A shaft opens in its floor."},
-    {"id": "grinding_room", "name": "Grinding Room", "level": -1, "pos": [6, 0], "water": false, "hazard": "machinery",
-     "desc": "Machines still move here, slowly and without warning."},
-    {"id": "lamp_shrine", "name": "Lamp Shrine", "level": -1, "pos": [6, 2], "water": false, "hazard": null,
-     "desc": "Hundreds of small lamps set in niches, some still lit. Somebody tends them."},
-    {"id": "ledge_camp", "name": "Ledge Camp", "level": -1, "pos": [6, -2], "water": false, "hazard": null,
-     "desc": "A narrow ledge off the Hollow with old bedding and a cold hearth. Somebody camped here long ago."},
-
-    {"id": "sounding_floor", "name": "Sounding Floor", "level": -2, "pos": [2, 0], "water": false, "hazard": null,
-     "desc": "The source of the low sound heard since the breach. The floor itself vibrates."},
-    {"id": "drowned_hall", "name": "Drowned Hall", "level": -2, "pos": [0, 2], "water": true, "hazard": "flooded",
-     "desc": "Water to the chest and rising slowly. Crossing it means swimming in the dark."},
-    {"id": "rib_vault", "name": "Rib Vault", "level": -2, "pos": [4, -2], "water": false, "hazard": null,
-     "desc": "Curved beams overhead like the inside of a ribcage. The shaft from the Hollow ends here."},
-    {"id": "tube_junction", "name": "Tube Junction", "level": -2, "pos": [6, 2], "water": false, "hazard": null,
-     "desc": "Dozens of message tubes meet here. Capsules still arrive, from directions nobody has mapped."},
-    {"id": "strangers_gate", "name": "Stranger's Gate", "level": -2, "pos": [8, 2], "water": false, "hazard": null,
-     "desc": "A wide doorway marked with signs nobody in the Commons can read. Someone lives beyond it."},
-    {"id": "far_gate", "name": "Far Gate", "level": -2, "pos": [10, 2], "water": false, "hazard": null,
-     "desc": "A sealed door. Warm air leaks around its edges, like the air of the Commons.",
-     "jam_note": "Not enterable in the jam. The other cartographer's city lies beyond."}
+    {
+      "id": "breach",
+      "name": "The Breach",
+      "level": 0,
+      "pos": [
+        0,
+        0
+      ],
+      "water": false,
+      "hazard": null,
+      "desc": "The collapsed outer wall of the Commons. Warm air from home on one side, cold air on the other."
+    },
+    {
+      "id": "long_gallery",
+      "name": "Long Gallery",
+      "level": 0,
+      "pos": [
+        1,
+        0
+      ],
+      "water": false,
+      "hazard": null,
+      "desc": "A narrow gallery lined with dead light panels. Every surface hums faintly."
+    },
+    {
+      "id": "fan_hall",
+      "name": "Fan Hall",
+      "level": 0,
+      "pos": [
+        2,
+        0
+      ],
+      "water": false,
+      "hazard": null,
+      "desc": "A vast fan turns slowly in the ceiling, too high to see clearly."
+    },
+    {
+      "id": "watch_post",
+      "name": "Watch Post",
+      "level": 0,
+      "pos": [
+        2,
+        1
+      ],
+      "water": false,
+      "hazard": null,
+      "desc": "A forward post the Commons Watch built in secret years ago. Cots, ration tins, a logbook."
+    },
+    {
+      "id": "dry_cistern",
+      "name": "Dry Cistern",
+      "level": 0,
+      "pos": [
+        1,
+        -1
+      ],
+      "water": false,
+      "hazard": "dead_air",
+      "desc": "A great round tank, empty. The air at the bottom does not move and lamps gutter in it."
+    },
+    {
+      "id": "stair_foot",
+      "name": "Stair Foot",
+      "level": -1,
+      "pos": [
+        1,
+        0
+      ],
+      "water": false,
+      "hazard": null,
+      "desc": "The bottom of a long switchback stair. Three ways out."
+    },
+    {
+      "id": "pipe_gallery",
+      "name": "Pipe Gallery",
+      "level": -1,
+      "pos": [
+        1,
+        1
+      ],
+      "water": false,
+      "hazard": null,
+      "desc": "Pipes as wide as a person run along the walls. Some are warm. One drips."
+    },
+    {
+      "id": "wet_cistern",
+      "name": "Wet Cistern",
+      "level": -1,
+      "pos": [
+        0,
+        1
+      ],
+      "water": true,
+      "hazard": null,
+      "desc": "A tank like the dry one above, but full of clean, cold water."
+    },
+    {
+      "id": "hollow",
+      "name": "The Hollow",
+      "level": -1,
+      "pos": [
+        2,
+        -1
+      ],
+      "water": false,
+      "hazard": null,
+      "desc": "A chamber so large the far wall is lost in the dark. A shaft opens in its floor."
+    },
+    {
+      "id": "grinding_room",
+      "name": "Grinding Room",
+      "level": -1,
+      "pos": [
+        3,
+        0
+      ],
+      "water": false,
+      "hazard": "machinery",
+      "desc": "Machines still move here, slowly and without warning."
+    },
+    {
+      "id": "lamp_shrine",
+      "name": "Lamp Shrine",
+      "level": -1,
+      "pos": [
+        3,
+        1
+      ],
+      "water": false,
+      "hazard": null,
+      "desc": "Hundreds of small lamps set in niches, some still lit. Somebody tends them."
+    },
+    {
+      "id": "ledge_camp",
+      "name": "Ledge Camp",
+      "level": -1,
+      "pos": [
+        3,
+        -1
+      ],
+      "water": false,
+      "hazard": null,
+      "desc": "A narrow ledge off the Hollow with old bedding and a cold hearth. Somebody camped here long ago."
+    },
+    {
+      "id": "sounding_floor",
+      "name": "Sounding Floor",
+      "level": -2,
+      "pos": [
+        1,
+        0
+      ],
+      "water": false,
+      "hazard": null,
+      "desc": "The source of the low sound heard since the breach. The floor itself vibrates."
+    },
+    {
+      "id": "drowned_hall",
+      "name": "Drowned Hall",
+      "level": -2,
+      "pos": [
+        0,
+        1
+      ],
+      "water": true,
+      "hazard": "flooded",
+      "desc": "Water to the chest and rising slowly. Crossing it means swimming in the dark."
+    },
+    {
+      "id": "rib_vault",
+      "name": "Rib Vault",
+      "level": -2,
+      "pos": [
+        2,
+        -1
+      ],
+      "water": false,
+      "hazard": null,
+      "desc": "Curved beams overhead like the inside of a ribcage. The shaft from the Hollow ends here."
+    },
+    {
+      "id": "tube_junction",
+      "name": "Tube Junction",
+      "level": -2,
+      "pos": [
+        3,
+        1
+      ],
+      "water": false,
+      "hazard": null,
+      "desc": "Dozens of message tubes meet here. Capsules still arrive, from directions nobody has mapped."
+    },
+    {
+      "id": "strangers_gate",
+      "name": "Stranger's Gate",
+      "level": -2,
+      "pos": [
+        4,
+        1
+      ],
+      "water": false,
+      "hazard": null,
+      "desc": "A wide doorway marked with signs nobody in the Commons can read. Someone lives beyond it."
+    },
+    {
+      "id": "far_gate",
+      "name": "Far Gate",
+      "level": -2,
+      "pos": [
+        5,
+        1
+      ],
+      "water": false,
+      "hazard": null,
+      "desc": "A sealed door. Warm air leaks around its edges, like the air of the Commons.",
+      "jam_note": "Not enterable in the jam. The other cartographer's city lies beyond."
+    }
   ],
   "passages": [
-    {"a": "breach", "b": "long_gallery", "kind": "corridor", "length": 80, "hazard": null},
-    {"a": "long_gallery", "b": "fan_hall", "kind": "corridor", "length": 60, "hazard": null},
-    {"a": "long_gallery", "b": "dry_cistern", "kind": "corridor", "length": 70, "hazard": null},
-    {"a": "fan_hall", "b": "watch_post", "kind": "corridor", "length": 50, "hazard": null},
-    {"a": "long_gallery", "b": "stair_foot", "kind": "stair", "length": 40, "hazard": null},
-    {"a": "fan_hall", "b": "hollow", "kind": "stair", "length": 45, "hazard": null},
-    {"a": "watch_post", "b": "lamp_shrine", "kind": "stair", "length": 35, "hazard": null,
-     "secret": "dace_omits"},
-
-    {"a": "stair_foot", "b": "pipe_gallery", "kind": "corridor", "length": 90, "hazard": null},
-    {"a": "pipe_gallery", "b": "wet_cistern", "kind": "corridor", "length": 50, "hazard": null},
-    {"a": "stair_foot", "b": "hollow", "kind": "corridor", "length": 120, "hazard": null},
-    {"a": "hollow", "b": "ledge_camp", "kind": "corridor", "length": 30, "hazard": null},
-    {"a": "hollow", "b": "grinding_room", "kind": "corridor", "length": 60, "hazard": null},
-    {"a": "grinding_room", "b": "lamp_shrine", "kind": "corridor", "length": 40, "hazard": null},
-
-    {"a": "hollow", "b": "rib_vault", "kind": "shaft", "length": 30, "hazard": "drop"},
-    {"a": "wet_cistern", "b": "drowned_hall", "kind": "stair", "length": 50, "hazard": null},
-    {"a": "lamp_shrine", "b": "tube_junction", "kind": "stair", "length": 40, "hazard": null},
-
-    {"a": "drowned_hall", "b": "sounding_floor", "kind": "corridor", "length": 70, "hazard": null},
-    {"a": "rib_vault", "b": "sounding_floor", "kind": "corridor", "length": 60, "hazard": null},
-    {"a": "tube_junction", "b": "sounding_floor", "kind": "corridor", "length": 80, "hazard": null},
-    {"a": "tube_junction", "b": "strangers_gate", "kind": "corridor", "length": 50, "hazard": null},
-    {"a": "strangers_gate", "b": "far_gate", "kind": "corridor", "length": 100, "hazard": null}
+    {
+      "a": "breach",
+      "b": "long_gallery",
+      "kind": "corridor",
+      "hazard": null
+    },
+    {
+      "a": "long_gallery",
+      "b": "fan_hall",
+      "kind": "corridor",
+      "hazard": null
+    },
+    {
+      "a": "long_gallery",
+      "b": "dry_cistern",
+      "kind": "corridor",
+      "hazard": null
+    },
+    {
+      "a": "fan_hall",
+      "b": "watch_post",
+      "kind": "corridor",
+      "hazard": null
+    },
+    {
+      "a": "long_gallery",
+      "b": "stair_foot",
+      "kind": "stair",
+      "hazard": null
+    },
+    {
+      "a": "fan_hall",
+      "b": "hollow",
+      "kind": "stair",
+      "hazard": null
+    },
+    {
+      "a": "watch_post",
+      "b": "lamp_shrine",
+      "kind": "stair",
+      "hazard": null,
+      "secret": "dace_omits"
+    },
+    {
+      "a": "stair_foot",
+      "b": "pipe_gallery",
+      "kind": "corridor",
+      "hazard": null
+    },
+    {
+      "a": "pipe_gallery",
+      "b": "wet_cistern",
+      "kind": "corridor",
+      "hazard": null
+    },
+    {
+      "a": "stair_foot",
+      "b": "hollow",
+      "kind": "corridor",
+      "hazard": null
+    },
+    {
+      "a": "hollow",
+      "b": "ledge_camp",
+      "kind": "corridor",
+      "hazard": null
+    },
+    {
+      "a": "hollow",
+      "b": "grinding_room",
+      "kind": "corridor",
+      "hazard": null
+    },
+    {
+      "a": "grinding_room",
+      "b": "lamp_shrine",
+      "kind": "corridor",
+      "hazard": null
+    },
+    {
+      "a": "hollow",
+      "b": "rib_vault",
+      "kind": "shaft",
+      "hazard": "drop"
+    },
+    {
+      "a": "wet_cistern",
+      "b": "drowned_hall",
+      "kind": "stair",
+      "hazard": null
+    },
+    {
+      "a": "lamp_shrine",
+      "b": "tube_junction",
+      "kind": "stair",
+      "hazard": null
+    },
+    {
+      "a": "drowned_hall",
+      "b": "sounding_floor",
+      "kind": "corridor",
+      "hazard": null
+    },
+    {
+      "a": "rib_vault",
+      "b": "sounding_floor",
+      "kind": "corridor",
+      "hazard": null
+    },
+    {
+      "a": "tube_junction",
+      "b": "sounding_floor",
+      "kind": "corridor",
+      "hazard": null
+    },
+    {
+      "a": "tube_junction",
+      "b": "strangers_gate",
+      "kind": "corridor",
+      "hazard": null
+    },
+    {
+      "a": "strangers_gate",
+      "b": "far_gate",
+      "kind": "corridor",
+      "hazard": null
+    }
   ],
   "commons_link": "breach"
 }

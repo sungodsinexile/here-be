@@ -61,18 +61,16 @@ func _draw_prologue() -> void:
 	var c = main.campaign
 	print("Tutorial step at start: ", main.tut_step)
 	main._show_letter(0)
-	var spots := {"long_gallery": [Vector2i(2, 0), 0], "fan_hall": [Vector2i(4, 0), 0], "watch_post": [Vector2i(4, 2), 0],
-			"stair_foot": [Vector2i(2, 1), -1], "pipe_gallery": [Vector2i(2, 3), -1]}
+	var spots := {"long_gallery": [Vector2i(1, 0), 0], "fan_hall": [Vector2i(2, 0), 0], "watch_post": [Vector2i(2, 1), 0],
+			"stair_foot": [Vector2i(1, 0), -1], "pipe_gallery": [Vector2i(1, 1), -1]}
 	for id in spots:
 		b.rename(b.add_chamber(spots[id][0], spots[id][1]), id)
 	for e in [["breach", "long_gallery"], ["long_gallery", "fan_hall"], ["fan_hall", "watch_post"],
 			["long_gallery", "stair_foot"], ["stair_foot", "pipe_gallery"]]:
 		b.connect_chambers(e[0], e[1])
+	var g: String = b.add_chamber(Vector2i(0, 1), -1)
+	b.set_chamber_prop(g, "water", true)
+	b.connect_chambers("pipe_gallery", g)
 	var p = main._tut_passage()
-	print("Breach-Long Gallery measured by %s: %d m; claims: %s" % [p["source"], p["length"],
-			c.claims_for("breach", "long_gallery").map(func(x): return x["text"])])
-	main._on_reckonings(true)
-	c.ledger["oriel"]["m_per_unit"] = 0.6
-	main._apply_ledger()
-	main._tut_check("oriel_changed")
-	print("After calibrating Oriel: %d m; tutorial step %d" % [p["length"], main.tut_step])
+	print("Breach to Long Gallery: %d days; tutorial step %d" % [b.passage_days(p), main.tut_step])
+	print("Readout: ", main.readout.text)
