@@ -105,10 +105,17 @@ static func _map_passage(pmap: Dictionary, a: String, b: String):
 	return null
 
 
-func _name(id: String, who: String) -> String:
+## A chamber's name as this correspondent writes it. Unnamed player chambers have no true name.
+func chamber_name(id: String, who: String) -> String:
 	if who == "stranger" and books["stranger"]["names"].has(id):
 		return books["stranger"]["names"][id]
+	if not world.chambers.has(id):
+		return "the place you marked with a question"
 	return world.chambers[id]["name"]
+
+
+func _name(id: String, who: String) -> String:
+	return chamber_name(id, who)
 
 
 func _distance(f: Dictionary, book: Dictionary) -> String:

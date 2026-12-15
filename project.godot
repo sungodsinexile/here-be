@@ -3,4 +3,11 @@ config_version=5
 
 [application]
 config/name="Here Be"
+run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.7")
+
+[display]
+window/size/viewport_width=1600
+window/size/viewport_height=900
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"

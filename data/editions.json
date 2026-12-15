@@ -102,7 +102,8 @@
             "target": "ledge_camp"
           },
           "stores": 340,
-          "postscript": "Pim was not here. Someone had banked the fire and left a note in a child's hand. It says GONE WITH THE SOLDIER."
+          "postscript": "Pim was not here. Someone had banked the fire and left a note in a child's hand. It says GONE WITH THE SOLDIER.",
+          "postscript_failed": "We never reached him, Cartographer. I keep thinking of him alone down there."
         },
         {
           "id": "e3_pim_dace",
@@ -146,7 +147,8 @@
             "target": "strangers_gate"
           },
           "stores": 470,
-          "postscript": "The keeper of the door is real, Cartographer. She is old and very tall, and she smells of lamp oil, same as me. She gave me something for you. A letter that fell out of her tubes from the other direction. I've put it in with this one."
+          "postscript": "The keeper of the door is real, Cartographer. She is old and very tall, and she smells of lamp oil, same as me. She gave me something for you. A letter that fell out of her tubes from the other direction. I've put it in with this one.",
+          "postscript_failed": "We never found the door-keeper. But when I got home there was a letter in our tube that none of us wrote. It's in with this one."
         }
       ],
       "brief": "Someone beyond the breach is answering our letters. The Council wants to meet them. Stores for 470 meters of travel."
