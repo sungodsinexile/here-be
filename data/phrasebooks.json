@@ -1,0 +1,337 @@
+{
+  "_note": "Templates for generated letters. {from} and {to} are chamber names as this correspondent says them, {dist} is a distance in their own unit, {exits} a count of ways out, {kind} the passage type in their words. Each list is picked from by a seeded random choice so the same run always reads the same. Each template is used at most once per letter; when a list runs out the plain fallback is used. first_sight lines are authored descriptions used the first time anyone reports a chamber.",
+  "oriel": {
+    "signature": "Oriel Vance, apprentice surveyor",
+    "opening": [
+      "Cartographer, my report follows. All paces counted twice.",
+      "Cartographer, I have kept careful count, as you taught us.",
+      "Cartographer, I write by lamplight with the figures still fresh."
+    ],
+    "kind_words": {
+      "corridor": "a passage",
+      "stair": "a stair",
+      "shaft": "a shaft"
+    },
+    "walked": [
+      "From {from} to {to} is {dist} by {kind}.",
+      "{kind_cap} runs from {from} to {to}. I counted {dist}.",
+      "{to} lies {dist} from {from}, by {kind}."
+    ],
+    "arrived_new": [
+      "{to} has {exits} ways out.",
+      "I count {exits} ways out of {to}.",
+      "{to}: {exits} ways out, noted for your map."
+    ],
+    "water": [
+      "There is water here, clean enough to drink. I tested it myself."
+    ],
+    "hazard_prepared": [
+      "We came prepared for the {hazard} and passed it without trouble."
+    ],
+    "hazard_unprepared": [
+      "Your map did not warn us of the {hazard}. One of the volunteers was hurt and we turned back. I am sorry. I should have seen it."
+    ],
+    "no_passage": [
+      "Your map shows a way from {from} to {to}. There is none. We searched the walls twice."
+    ],
+    "turned_back": [
+      "Our stores ran low at {from}. We turned back with the route unfinished."
+    ],
+    "reached_goal": [
+      "We reached {to}, as the Council asked."
+    ],
+    "refused": [
+      "The Council would not send us. They say your map makes the way longer than our stores allow."
+    ],
+    "closing": [
+      "Respectfully,",
+      "Your apprentice,",
+      "With my figures checked twice,"
+    ],
+    "known_route": [
+      "Your map held true from {from} to {to}. I checked each leg as we went."
+    ],
+    "map_wrong": [
+      "Your map has {from} to {to} too {wrong}. I counted {dist}.",
+      "The leg from {from} to {to} is drawn too {wrong}. My count is {dist}."
+    ],
+    "fallback_arrived": "{to}, {exits} ways out.",
+    "fallback_walked": "{from} to {to}, {dist}."
+  },
+  "tamsin": {
+    "signature": "Tamsin, lamplighter of the east districts",
+    "opening": [
+      "Dear Cartographer, my knees send their regards and my complaints.",
+      "Dear Cartographer, I've trimmed my wick to write you, so I'll be brief. I won't be brief.",
+      "Dear Cartographer, forty years lighting lamps and I never knew how dark a place could be."
+    ],
+    "kind_words": {
+      "corridor": "a level way",
+      "stair": "a stair, curse it",
+      "shaft": "a shaft, and I'll not do that again"
+    },
+    "walked": [
+      "{from} to {to}, {kind}. That took {dist}.",
+      "It's {dist} from {from} to {to}, {kind}.",
+      "Between {from} and {to} I burned {dist}."
+    ],
+    "arrived_new": [
+      "{to} has {exits} ways out, if you count the ones I didn't like the look of.",
+      "At {to} there are {exits} ways on. I lit a lamp in each doorway for whoever comes next.",
+      "{to}, {exits} ways out."
+    ],
+    "water": [
+      "Water here, cold as charity and twice as welcome."
+    ],
+    "hazard_prepared": [
+      "You warned us of the {hazard} and thank the old lights you did."
+    ],
+    "hazard_unprepared": [
+      "Nobody warned us of the {hazard}. I nearly didn't come back to tell you about it, Cartographer, and I would like that marked on your map in very large letters."
+    ],
+    "no_passage": [
+      "Your map put a way between {from} and {to}. I walked that wall end to end with my lamp up. There's no way."
+    ],
+    "turned_back": [
+      "Oil ran low at {from}. An old woman knows when to turn round."
+    ],
+    "reached_goal": [
+      "We found {to}. I sat down and cried a bit. Don't put that on the map."
+    ],
+    "refused": [
+      "The Council looked at your map and said the way was too long for our stores. So I'm home, and my knees are grateful."
+    ],
+    "closing": [
+      "Your lamplighter,",
+      "Yours, with a sore back,",
+      "Light enough to see by,"
+    ],
+    "known_route": [
+      "Your map took us as far as {to} without a lie in it.",
+      "From {from} to {to} we went by your map, and it was right, bless you."
+    ],
+    "map_wrong": [
+      "Your map has {from} to {to} too {wrong}, Cartographer. I burned {dist} on it."
+    ],
+    "fallback_arrived": "{to}, {exits} ways out.",
+    "fallback_walked": "{from} to {to}, {dist}."
+  },
+  "pim": {
+    "signature": "Pim",
+    "opening": [
+      "DEAR MAP PERSON.",
+      "Hello its Pim again.",
+      "Dear Cartographer (I asked how to spell it)"
+    ],
+    "kind_words": {
+      "corridor": "a tunnel",
+      "stair": "stairs",
+      "shaft": "a big hole"
+    },
+    "vague": {
+      "not far": "not far at all",
+      "a long way": "a long long way",
+      "forever": "FOREVER"
+    },
+    "walked": [
+      "Then I went from {from} through {kind} to {to}. It was {dist}.",
+      "From {from} there's {kind} to {to}, it's {dist}.",
+      "I went {dist} from {from} to {to}, through {kind}."
+    ],
+    "arrived_new": [
+      "{to} has {exits} ways out, I counted.",
+      "{to} is HUGE. {exits} ways out.",
+      "Then {to}. It has {exits} ways out."
+    ],
+    "water": [
+      "There is water!! I drank it, it was fine."
+    ],
+    "hazard_prepared": [
+      "There was a {hazard} but we knew about it so it was ok."
+    ],
+    "hazard_unprepared": [
+      "There was a {hazard} and NOBODY SAID. I'm ok though."
+    ],
+    "no_passage": [
+      "Your map says {from} goes to {to} but it DOESN'T. I looked."
+    ],
+    "turned_back": [
+      "We had to go back from {from} because the food ran out."
+    ],
+    "reached_goal": [
+      "We got to {to}!!"
+    ],
+    "refused": [
+      "They said no because of the map. It's not fair."
+    ],
+    "closing": [
+      "From",
+      "Bye",
+      "Your friend"
+    ],
+    "known_route": [
+      "We went the map way to {to} and it was RIGHT.",
+      "The map was right all the way to {to}."
+    ],
+    "map_wrong": [
+      "The map is wrong about {from} to {to}. It's {dist}."
+    ],
+    "fallback_arrived": "Then {to}. {exits} ways out.",
+    "fallback_walked": "Then {to}, {dist}."
+  },
+  "dace": {
+    "signature": "D.",
+    "opening": [
+      "Cartographer. Keep this from the Watch.",
+      "Cartographer. Short, because the light is bad.",
+      "Cartographer. No names, no questions."
+    ],
+    "kind_words": {
+      "corridor": "corridor",
+      "stair": "stair",
+      "shaft": "shaft"
+    },
+    "walked": [
+      "{from} to {to}, {kind}, {dist}.",
+      "{kind_cap}, {from} to {to}. {dist}."
+    ],
+    "arrived_new": [
+      "{to}. {exits} exits.",
+      "{to}, {exits} exits. Nothing worth stealing."
+    ],
+    "water": [
+      "Water. Drinkable."
+    ],
+    "hazard_prepared": [
+      "{hazard_cap} as marked. Passed."
+    ],
+    "hazard_unprepared": [
+      "{hazard_cap}, unmarked. Mark it."
+    ],
+    "no_passage": [
+      "No way from {from} to {to}. Fix your map."
+    ],
+    "turned_back": [
+      "Short of stores at {from}. Went back."
+    ],
+    "reached_goal": [
+      "Reached {to}."
+    ],
+    "refused": [
+      "Council won't fund it. Your map says too far."
+    ],
+    "closing": [
+      "That's all.",
+      "Burn this.",
+      "Don't look for me."
+    ],
+    "known_route": [
+      "Your map's good to {to}."
+    ],
+    "map_wrong": [
+      "{from} to {to} is wrong on your map. {dist}."
+    ],
+    "fallback_arrived": "{to}, {exits} exits.",
+    "fallback_walked": "{from} to {to}, {dist}."
+  },
+  "stranger": {
+    "signature": "the one who keeps the door",
+    "opening": [
+      "To the one who draws, from the one who keeps the door.",
+      "Drawer. Your letters fall into the mouths and come to me. I answer.",
+      "Drawer. Again the mouths bring me your people's words."
+    ],
+    "names": {
+      "long_gallery": "the humming throat",
+      "fan_hall": "the long fan",
+      "lamp_shrine": "the keeping place",
+      "tube_junction": "the mouths",
+      "strangers_gate": "my door",
+      "far_gate": "the warm door",
+      "sounding_floor": "the singing floor",
+      "breach": "your wound"
+    },
+    "kind_words": {
+      "corridor": "a walk",
+      "stair": "steps",
+      "shaft": "a fall"
+    },
+    "walked": [
+      "From {from} to {to} is {dist}, {kind}.",
+      "{to} is {dist} from {from}. {kind_cap}.",
+      "Go from {from} to {to}. It is {dist}."
+    ],
+    "arrived_new": [
+      "{to} has {exits} ways.",
+      "In {to} there are {exits} ways. Choose well."
+    ],
+    "water": [
+      "Here there is water."
+    ],
+    "hazard_prepared": [
+      "The {hazard} is there, and you knew."
+    ],
+    "hazard_unprepared": [
+      "The {hazard} took one of yours. You did not know."
+    ],
+    "no_passage": [
+      "There is no way from {from} to {to}. You drew a wish."
+    ],
+    "turned_back": [
+      "At {from} they had no more food. They turned."
+    ],
+    "reached_goal": [
+      "They came to {to}. I saw them."
+    ],
+    "refused": [
+      "Your people did not come. Your drawing said it was too far."
+    ],
+    "closing": [
+      "I keep the door.",
+      "The fan turns. I wait.",
+      "Draw truly."
+    ],
+    "known_route": [
+      "Your drawing is true as far as {to}."
+    ],
+    "map_wrong": [
+      "Your drawing is wrong between {from} and {to}. It is {dist}."
+    ],
+    "fallback_arrived": "{to}, {exits} ways.",
+    "fallback_walked": "{from} to {to}, {dist}."
+  },
+  "hazard_words": {
+    "dead_air": "dead air",
+    "machinery": "moving machines",
+    "flooded": "deep water",
+    "drop": "sheer drop"
+  },
+  "first_sight": {
+    "oriel": {
+      "long_gallery": "The Long Gallery is lined with dead light panels. Every surface hums. I could feel it in my teeth while I counted.",
+      "fan_hall": "In Fan Hall a fan as wide as a district turns in the ceiling. I timed it against my pulse. One turn every half minute, near enough.",
+      "watch_post": "The Watch Post is not ours, I think. Cots, ration tins, a logbook with the last pages torn out. Someone of the Watch has known this place for years.",
+      "wet_cistern": "The Wet Cistern is a great round tank, full to the brim with clean, cold water.",
+      "dry_cistern": "The Dry Cistern is a round tank as big as a square at home, and empty. My lamp burned low near the bottom.",
+      "hollow": "The Hollow is too large to measure across. My lamp found no far wall. A shaft opens in the middle of its floor."
+    },
+    "tamsin": {
+      "stair_foot": "Stair Foot is where that stair finally ends, praise every light. I sat down in the middle of it for a good while.",
+      "pipe_gallery": "Pipe Gallery is all pipes, wide enough to crawl through. Some are warm. I put my hands on one like a stove.",
+      "drowned_hall": "The stair below the cistern goes down into water. Black and still, and rising while I watched. I've named it the Drowned Hall so you'll remember it.",
+      "sounding_floor": "The floor down here sings. Not a sound you hear so much as one you stand in."
+    },
+    "dace": {
+      "lamp_shrine": "Lamp Shrine. Hundreds of small lamps. Someone keeps them lit. Not me."
+    },
+    "pim": {
+      "hollow": "The Hollow is so big you can't see the other side. There's a hole in the floor that goes down and down. I threw a stone and it took ages.",
+      "ledge_camp": "Ledge Camp has old blankets and a fireplace. I'm staying here till someone comes. I'm not scared.",
+      "grinding_room": "The Grinding Room has machines that move by themselves. The soldier man held my hand the whole way through."
+    },
+    "stranger": {
+      "strangers_gate": "My door is old. Older than the fan. Older than your people's walls.",
+      "tube_junction": "The mouths are where all letters fall. Yours fall too. That is how I know you."
+    }
+  }
+}

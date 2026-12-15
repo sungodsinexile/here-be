@@ -1,0 +1,165 @@
+{
+  "_note": "The jam's edition script. Expeditions with forced_path are authored events; the rest plan on the player's map. stores is in meters of travel and is stated in each Council brief.",
+  "editions": [
+    {
+      "id": "prologue",
+      "name": "Prologue",
+      "expeditions": [
+        {
+          "id": "scout_oriel",
+          "correspondent": "oriel",
+          "forced_path": [
+            "breach",
+            "long_gallery",
+            "fan_hall",
+            "watch_post"
+          ],
+          "budget": 9999
+        },
+        {
+          "id": "scout_tamsin",
+          "correspondent": "tamsin",
+          "forced_path": [
+            "breach",
+            "long_gallery",
+            "stair_foot",
+            "pipe_gallery"
+          ],
+          "budget": 9999
+        },
+        {
+          "id": "dace_desertion",
+          "correspondent": "dace",
+          "forced_path": [
+            "breach",
+            "long_gallery",
+            "fan_hall",
+            "watch_post",
+            "lamp_shrine"
+          ],
+          "budget": 9999,
+          "postscript": "One more thing. The Watch knew about the breach before the wall fell. Ask them about their forward post."
+        }
+      ],
+      "brief": "Cartographer. The eastern wall fell last night, and behind it are passages no one has ever seen. Three people have already gone through without leave. Their letters will reach you by the old message tubes. Draw what they find. The Council will want your first edition soon."
+    },
+    {
+      "id": "e1",
+      "name": "Edition 1: find water",
+      "expeditions": [
+        {
+          "id": "e1_water",
+          "correspondent": "oriel",
+          "goal": {
+            "type": "water"
+          },
+          "prefer": "new",
+          "stores": 380
+        }
+      ],
+      "brief": "The Council asks for water past the breach, so that expeditions can go further. Our stores can supply 380 meters of travel. Publish when your map is ready."
+    },
+    {
+      "id": "e2",
+      "name": "Edition 2: find the source of the sound",
+      "expeditions": [
+        {
+          "id": "e2_sound",
+          "correspondent": "tamsin",
+          "goal": {
+            "type": "chamber",
+            "target": "sounding_floor"
+          },
+          "prefer": "down",
+          "stores": 600,
+          "postscript": "And Cartographer, past that water something is singing. Low, like the whole floor is humming."
+        },
+        {
+          "id": "e2_pim",
+          "correspondent": "pim",
+          "forced_path": [
+            "breach",
+            "long_gallery",
+            "fan_hall",
+            "hollow",
+            "ledge_camp"
+          ],
+          "budget": 9999,
+          "postscript": "I followed the volunteers and then I got lost. I'm ok. Please don't tell my mum yet."
+        }
+      ],
+      "brief": "Since the breach, a low sound has come up through the floors of the eastern districts. Find its source. Stores for 600 meters of travel."
+    },
+    {
+      "id": "e3",
+      "name": "Edition 3: bring Pim home",
+      "expeditions": [
+        {
+          "id": "e3_rescue",
+          "correspondent": "oriel",
+          "goal": {
+            "type": "chamber",
+            "target": "ledge_camp"
+          },
+          "stores": 340,
+          "postscript": "Pim was not here. Someone had banked the fire and left a note in a child's hand. It says GONE WITH THE SOLDIER."
+        },
+        {
+          "id": "e3_pim_dace",
+          "correspondent": "pim",
+          "start": "ledge_camp",
+          "guided": true,
+          "forced_path": [
+            "ledge_camp",
+            "hollow",
+            "grinding_room",
+            "lamp_shrine",
+            "watch_post"
+          ],
+          "budget": 9999,
+          "postscript": "The soldier man said not to tell you about the little stairs. But you're the map person so you need to know."
+        },
+        {
+          "id": "e3_stranger",
+          "correspondent": "stranger",
+          "start": "strangers_gate",
+          "forced_path": [
+            "strangers_gate",
+            "tube_junction",
+            "lamp_shrine"
+          ],
+          "budget": 9999,
+          "postscript": "Your child is safe. The soldier carried him through the keeping place. I watched from the mouths."
+        }
+      ],
+      "brief": "The boy Pim followed the last expedition and has not come home. Bring him back. Stores for 340 meters of travel. Do not waste them."
+    },
+    {
+      "id": "e4",
+      "name": "Edition 4: meet the Stranger",
+      "expeditions": [
+        {
+          "id": "e4_gate",
+          "correspondent": "tamsin",
+          "goal": {
+            "type": "chamber",
+            "target": "strangers_gate"
+          },
+          "stores": 470,
+          "postscript": "The keeper of the door is real, Cartographer. She is old and very tall, and she smells of lamp oil, same as me. She gave me something for you. A letter that fell out of her tubes from the other direction. I've put it in with this one."
+        }
+      ],
+      "brief": "Someone beyond the breach is answering our letters. The Council wants to meet them. Stores for 470 meters of travel."
+    }
+  ],
+  "reference_card": {
+    "title": "Reckonings of the Commons",
+    "lines": [
+      "A pace is three quarters of a meter, as every apprentice learns.",
+      "A lamplighter's wick lasts about a hundred meters of steady walking.",
+      "The Watch reckons in meters and rounds to the nearest five.",
+      "Stairs take longer than they look. Shafts take longer still, and rope."
+    ]
+  },
+  "finale_letter": "letters/finale.md"
+}

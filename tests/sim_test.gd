@@ -12,30 +12,7 @@ const Corr = preload("res://scripts/sim/correspondents.gd")
 
 var world: World
 
-# Who travels in each edition. The prologue runs before the player draws anything.
-var EDITIONS := [
-	{"name": "Prologue", "exps": [
-		{"id": "scout_oriel", "correspondent": "oriel",
-		 "forced_path": ["breach", "long_gallery", "fan_hall", "watch_post"], "budget": 9999},
-		{"id": "scout_tamsin", "correspondent": "tamsin",
-		 "forced_path": ["breach", "long_gallery", "stair_foot", "pipe_gallery"], "budget": 9999},
-		{"id": "dace_desertion", "correspondent": "dace",
-		 "forced_path": ["breach", "long_gallery", "fan_hall", "watch_post", "lamp_shrine"], "budget": 9999}]},
-	{"name": "Edition 1: find water", "exps": [
-		{"id": "e1_water", "correspondent": "oriel", "goal": {"type": "water"}, "prefer": "new", "stores": 380}]},
-	{"name": "Edition 2: find the source of the sound", "exps": [
-		{"id": "e2_sound", "correspondent": "tamsin", "goal": {"type": "chamber", "target": "sounding_floor"}, "prefer": "down", "stores": 600},
-		{"id": "e2_pim", "correspondent": "pim",
-		 "forced_path": ["breach", "long_gallery", "fan_hall", "hollow", "ledge_camp"], "budget": 9999}]},
-	{"name": "Edition 3: bring Pim home", "exps": [
-		{"id": "e3_rescue", "correspondent": "oriel", "goal": {"type": "chamber", "target": "ledge_camp"}, "stores": 340},
-		{"id": "e3_pim_dace", "correspondent": "pim", "start": "ledge_camp", "guided": true,
-		 "forced_path": ["ledge_camp", "hollow", "grinding_room", "lamp_shrine", "watch_post"], "budget": 9999},
-		{"id": "e3_stranger", "correspondent": "stranger", "start": "strangers_gate",
-		 "forced_path": ["strangers_gate", "tube_junction", "lamp_shrine"], "budget": 9999}]},
-	{"name": "Edition 4: meet the Stranger", "exps": [
-		{"id": "e4_gate", "correspondent": "tamsin", "goal": {"type": "chamber", "target": "strangers_gate"}, "stores": 470}]},
-]
+var EDITIONS: Array = []
 
 
 func _init() -> void:
@@ -43,6 +20,9 @@ func _init() -> void:
 	if not world.load_json("res://data/world.json"):
 		quit(1)
 		return
+	var ef := FileAccess.open("res://data/editions.json", FileAccess.READ)
+	for ed in JSON.parse_string(ef.get_as_text())["editions"]:
+		EDITIONS.append({"name": ed["name"], "exps": ed["expeditions"]})
 	print("World: %d chambers, %d passages" % [world.chambers.size(), world.passages.size()])
 	_check_world()
 	for style in ["naive", "careful"]:
