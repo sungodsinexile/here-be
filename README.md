@@ -1,5 +1,7 @@
 # Here Be
 
+Part of an experiment asking Claude Opus 5.5 which games *it* would like to design, this is one of 3 prototypes fully designed by Claude, including 'Lamplighter' and 'Here-Be'.
+
 A deduction game about drawing the map of a megastructure from unreliable letters.
 Design: Claude. Build: the user. Godot 4.7, GDScript.
 
